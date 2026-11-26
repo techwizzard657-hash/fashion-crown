@@ -10,9 +10,9 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.0";
 // --------------- Configuration ---------------
 
 // IntaSend Configuration (Option 1: Hides personal name, no business docs required)
-const INTASEND_PUBLISHABLE_KEY = Deno.env.get("INTASEND_PUBLISHABLE_KEY") || "";
-const INTASEND_SECRET_KEY = Deno.env.get("INTASEND_SECRET_KEY") || "";
-const INTASEND_ENV = Deno.env.get("INTASEND_ENV") || "sandbox"; // 'sandbox' or 'production'
+const INTASEND_PUBLISHABLE_KEY = Deno.env.get("INTASEND_PUBLISHABLE_KEY") || "ISPubKey_live_52d535a1-eac8-456d-9114-a5196941ad95";
+const INTASEND_SECRET_KEY = Deno.env.get("INTASEND_SECRET_KEY") || "ISSecretKey_live_91647487-3ad8-447d-b16b-c4ed72233b0e";
+const INTASEND_ENV = Deno.env.get("INTASEND_ENV") || "production"; // 'sandbox' or 'production'
 
 // Direct Daraja Configuration (Optional fallback)
 const MPESA_CONSUMER_KEY = Deno.env.get("MPESA_CONSUMER_KEY") || "";
@@ -24,7 +24,7 @@ const MPESA_CALLBACK_SECRET = Deno.env.get("MPESA_CALLBACK_SECRET") || "";
 const MPESA_ENV = Deno.env.get("MPESA_ENV") || "sandbox";
 
 // Provider Configuration: 'daraja' (Direct M-Pesa), 'paystack', or 'intasend'
-const PAYMENT_PROVIDER = (Deno.env.get("PAYMENT_PROVIDER") || "daraja").toLowerCase();
+const PAYMENT_PROVIDER = (Deno.env.get("PAYMENT_PROVIDER") || "intasend").toLowerCase();
 
 // Paystack Configuration
 const PAYSTACK_SECRET_KEY = Deno.env.get("PAYSTACK_SECRET_KEY") || "";
