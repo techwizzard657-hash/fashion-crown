@@ -276,6 +276,57 @@
             setButtonLoading(true);
             hideResult();
 
+            // ── IntaSend Live Inline Checkout ──
+            if (typeof window.IntaSend !== 'undefined') {
+                try {
+                    var intaSend = new window.IntaSend({
+                        publicAPIKey: 'ISPubKey_live_52d535a1-eac8-456d-9114-a5196941ad95',
+                        live: true
+                    });
+                    var votePaymentDone = false;
+
+                    intaSend.run({
+                        amount: selectedAmount,
+                        currency: 'KES',
+                        phone_number: phoneNumber,
+                        api_ref: 'FC-' + selectedContestant.id + '-' + Date.now(),
+                        comment: 'Vote for ' + selectedContestant.name + ' (' + selectedVotes + ' votes)'
+                    })
+                    .on('IN-PROGRESS', function () {
+                        if (!votePaymentDone) showResult('pending');
+                    })
+                    .on('COMPLETE', function (results) {
+                        if (votePaymentDone) return;
+                        votePaymentDone = true;
+                        var receipt = (results && ((results.invoice && results.invoice.mpesa_reference) || results.tracking_id || results.id)) || 'IS-' + Date.now();
+                        handleSuccess({
+                            status: 'completed',
+                            mpesa_receipt: receipt,
+                            votes: selectedVotes,
+                            amount: selectedAmount
+                        });
+                        setButtonLoading(false);
+                        isProcessing = false;
+                    })
+                    .on('FAILED', function (results) {
+                        votePaymentDone = false;
+                        handleError((results && results.failed_reason) || 'Payment was declined or cancelled. Please try again.');
+                        setButtonLoading(false);
+                        isProcessing = false;
+                    });
+
+                    setTimeout(function () {
+                        if (!votePaymentDone) {
+                            setButtonLoading(false);
+                            isProcessing = false;
+                        }
+                    }, 3000);
+                    return;
+                } catch (isErr) {
+                    console.warn('[IntaSend] Error launching inline modal, falling back:', isErr);
+                }
+            }
+
             // ── Paystack Inline Checkout (only active if PAYMENT_GATEWAY === 'paystack') ──
             if (
                 window.PAYMENT_GATEWAY === 'paystack' &&
