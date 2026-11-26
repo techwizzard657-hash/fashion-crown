@@ -710,114 +710,116 @@
                 }
 
                 try {
-                    if (typeof window.IntaSend !== 'undefined') {
-                        var intaSend = new window.IntaSend({
-                            publicAPIKey: 'ISPubKey_live_52d535a1-eac8-456d-9114-a5196941ad95',
-                            live: true
-                        });
-
-                        var paymentCompleted = false;
-
-                        intaSend.run({
+                    // ── IntaSend Direct Checkout API (no popup — sends STK push straight to phone) ──
+                    var apiRef = 'FC-' + selectedContestant.id + '-' + Date.now();
+                    var checkoutResponse = await fetch('https://payment.intasend.com/api/v1/checkout/', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-IntaSend-Public-API-Key': 'ISPubKey_live_52d535a1-eac8-456d-9114-a5196941ad95'
+                        },
+                        body: JSON.stringify({
+                            public_key: 'ISPubKey_live_52d535a1-eac8-456d-9114-a5196941ad95',
                             amount: selectedAmount,
                             currency: 'KES',
                             phone_number: fullPhone,
-                            api_ref: 'FC-' + selectedContestant.id + '-' + Date.now(),
-                            comment: 'Vote for ' + selectedContestant.name + ' (' + selectedVotes + ' ' + (selectedVotes === 1 ? 'Vote' : 'Votes') + ')'
+                            email: 'voter@fashioncrown.co.ke',
+                            first_name: 'Voter',
+                            last_name: fullPhone.slice(-4),
+                            api_ref: apiRef,
+                            method: 'M-PESA',
+                            redirect_url: 'https://fashioncrown.co.ke/leaderboard.html'
                         })
-                        .on('IN-PROGRESS', function () {
-                            if (statusBox && !paymentCompleted) {
-                                statusBox.style.display = 'block';
-                                statusBox.style.background = 'rgba(255, 77, 109, 0.1)';
-                                statusBox.style.color = '#FF4D6D';
-                                statusBox.style.border = '1.5px solid #FF4D6D';
-                                statusBox.innerHTML = '<i class="fa-solid fa-mobile-screen-button"></i> Check your phone (+254 ' + rawPhone + ') and enter your <strong>M-Pesa PIN</strong> to complete payment.';
-                            }
-                        })
-                        .on('COMPLETE', function () {
-                            if (paymentCompleted) return;
-                            paymentCompleted = true;
-
-                            // Increment vote count locally on cards in background
-                            var countEls = document.querySelectorAll('.contestant-card[data-id="' + selectedContestant.id + '"] .vote-count, .contestant-card-detailed[data-id="' + selectedContestant.id + '"] strong');
-                            countEls.forEach(function (el) {
-                                var curr = parseInt(el.textContent.replace(/[^0-9]/g, ''), 10) || 0;
-                                el.textContent = MalonteUtils.formatNumber(curr + selectedVotes);
-                            });
-
-                            if (statusBox) {
-                                statusBox.style.display = 'block';
-                                statusBox.style.background = '#ECFDF5';
-                                statusBox.style.color = '#065F46';
-                                statusBox.style.border = '1.5px solid #10B981';
-                                statusBox.innerHTML = '<i class="fa-solid fa-circle-check" style="font-size:1.2rem;"></i><br><strong style="font-size:1.05rem;">Payment Confirmed!</strong><br>' + selectedVotes + ' ' + (selectedVotes === 1 ? 'vote' : 'votes') + ' credited to ' + selectedContestant.name + '!';
-                            }
-
-                            if (btnText) btnText.innerHTML = '<i class="fa-solid fa-crown"></i> Vote Credited Successfully!';
-                            submitBtn.style.background = 'linear-gradient(135deg, #10B981, #059669)';
-
-                            setTimeout(function () {
-                                isSubmitting = false;
-                                submitBtn.disabled = false;
-                                submitBtn.style.background = '';
-                                closeModal();
-                            }, 3500);
-                        })
-                        .on('FAILED', function (results) {
-                            paymentCompleted = false;
-                            if (statusBox) {
-                                statusBox.style.display = 'block';
-                                statusBox.style.background = '#FEE2E2';
-                                statusBox.style.color = '#B91C1C';
-                                statusBox.style.border = '1px solid #FCA5A5';
-                                statusBox.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> ' + ((results && results.failed_reason) || 'Payment was declined or cancelled. Please try again.');
-                            }
-                            if (btnText) btnText.textContent = 'Try Again';
-                            submitBtn.disabled = false;
-                            isSubmitting = false;
-                        });
-
-                        // Re-enable controls shortly after opening overlay so user is not stuck if they close the IntaSend popup
-                        setTimeout(function () {
-                            if (!paymentCompleted) {
-                                isSubmitting = false;
-                                submitBtn.disabled = false;
-                                if (btnText) {
-                                    btnText.textContent = 'Pay KSh ' + MalonteUtils.formatNumber(selectedAmount) + ' with M-Pesa (' + selectedVotes + ' ' + (selectedVotes === 1 ? 'Vote' : 'Votes') + ')';
-                                }
-                            }
-                        }, 3000);
-                        return;
-                    }
-
-                    var response = await MalonteAPI.initiateVote(selectedContestant.id, selectedAmount, fullPhone);
-                    
-                    // Poll or wait for verification
-                    await new Promise(function (res) { setTimeout(res, 3500); });
-
-                    // Increment vote count locally on cards in background
-                    var countEls = document.querySelectorAll('.contestant-card[data-id="' + selectedContestant.id + '"] .vote-count, .contestant-card-detailed[data-id="' + selectedContestant.id + '"] strong');
-                    countEls.forEach(function (el) {
-                        var curr = parseInt(el.textContent.replace(/[^0-9]/g, ''), 10) || 0;
-                        el.textContent = MalonteUtils.formatNumber(curr + selectedVotes);
                     });
 
-                    // Success state
-                    if (statusBox) {
-                        statusBox.style.background = '#ECFDF5';
-                        statusBox.style.color = '#065F46';
-                        statusBox.style.border = '1.5px solid #10B981';
-                        statusBox.innerHTML = '<i class="fa-solid fa-circle-check" style="font-size:1.2rem;"></i><br><strong style="font-size:1.05rem;">Payment Confirmed!</strong><br>' + selectedVotes + ' ' + (selectedVotes === 1 ? 'vote' : 'votes') + ' credited to ' + selectedContestant.name + '!';
+                    if (!checkoutResponse.ok) {
+                        var errBody = await checkoutResponse.text();
+                        throw new Error('Payment request failed (' + checkoutResponse.status + '). Please try again.');
                     }
 
-                    if (btnText) btnText.innerHTML = '<i class="fa-solid fa-crown"></i> Vote Credited Successfully!';
-                    submitBtn.style.background = 'linear-gradient(135deg, #10B981, #059669)';
+                    var checkoutData = await checkoutResponse.json();
+                    var checkoutId = checkoutData.id || checkoutData.invoice_id || null;
 
-                    setTimeout(function () {
-                        closeModal();
+                    // Show STK push prompt message
+                    if (statusBox) {
+                        statusBox.style.display = 'block';
+                        statusBox.style.background = 'rgba(255, 77, 109, 0.1)';
+                        statusBox.style.color = '#FF4D6D';
+                        statusBox.style.border = '1.5px solid #FF4D6D';
+                        statusBox.innerHTML = '<i class="fa-solid fa-mobile-screen-button fa-beat-fade"></i> Check your phone <strong>(+254 ' + rawPhone + ')</strong> and enter your <strong>M-Pesa PIN</strong> to complete payment.';
+                    }
+
+                    // Poll for payment completion
+                    var maxPolls = 20;
+                    var pollCount = 0;
+                    var paymentDone = false;
+
+                    while (pollCount < maxPolls && !paymentDone) {
+                        await new Promise(function (res) { setTimeout(res, 3000); });
+                        pollCount++;
+
+                        try {
+                            if (checkoutId) {
+                                var statusRes = await fetch('https://payment.intasend.com/api/v1/checkout/' + checkoutId + '/status/', {
+                                    headers: { 'X-IntaSend-Public-API-Key': 'ISPubKey_live_52d535a1-eac8-456d-9114-a5196941ad95' }
+                                });
+                                if (statusRes.ok) {
+                                    var statusData = await statusRes.json();
+                                    var state = (statusData.invoice && statusData.invoice.state) || statusData.state || '';
+                                    if (state === 'COMPLETE' || state === 'PROCESSING') {
+                                        paymentDone = true;
+                                        break;
+                                    }
+                                    if (state === 'FAILED' || state === 'CANCELLED') {
+                                        throw new Error('Payment was declined or cancelled. Please try again.');
+                                    }
+                                }
+                            }
+                        } catch (pollErr) {
+                            if (pollErr.message && (pollErr.message.includes('declined') || pollErr.message.includes('cancelled'))) {
+                                throw pollErr;
+                            }
+                        }
+                    }
+
+                    if (paymentDone) {
+                        // Increment vote count locally on cards
+                        var countEls = document.querySelectorAll('.contestant-card[data-id="' + selectedContestant.id + '"] .vote-count, .contestant-card-detailed[data-id="' + selectedContestant.id + '"] strong');
+                        countEls.forEach(function (el) {
+                            var curr = parseInt(el.textContent.replace(/[^0-9]/g, ''), 10) || 0;
+                            el.textContent = MalonteUtils.formatNumber(curr + selectedVotes);
+                        });
+
+                        if (statusBox) {
+                            statusBox.style.display = 'block';
+                            statusBox.style.background = '#ECFDF5';
+                            statusBox.style.color = '#065F46';
+                            statusBox.style.border = '1.5px solid #10B981';
+                            statusBox.innerHTML = '<i class="fa-solid fa-circle-check" style="font-size:1.2rem;"></i><br><strong style="font-size:1.05rem;">Payment Confirmed!</strong><br>' + selectedVotes + ' ' + (selectedVotes === 1 ? 'vote' : 'votes') + ' credited to ' + selectedContestant.name + '!';
+                        }
+
+                        if (btnText) btnText.innerHTML = '<i class="fa-solid fa-crown"></i> Vote Credited Successfully!';
+                        submitBtn.style.background = 'linear-gradient(135deg, #10B981, #059669)';
+
+                        setTimeout(function () {
+                            closeModal();
+                            isSubmitting = false;
+                            submitBtn.disabled = false;
+                            submitBtn.style.background = '';
+                        }, 3500);
+                    } else {
+                        // Timeout — payment may still complete via webhook
+                        if (statusBox) {
+                            statusBox.style.display = 'block';
+                            statusBox.style.background = '#FFF7ED';
+                            statusBox.style.color = '#9A3412';
+                            statusBox.style.border = '1.5px solid #F59E0B';
+                            statusBox.innerHTML = '<i class="fa-solid fa-clock"></i> Payment confirmation timed out. If you were charged, your votes will be credited automatically. Check your M-Pesa messages.';
+                        }
+                        if (btnText) btnText.textContent = 'Try Again';
+                        submitBtn.disabled = false;
                         isSubmitting = false;
-                        submitBtn.style.background = '';
-                    }, 3500);
+                    }
 
                 } catch (err) {
                     if (statusBox) {

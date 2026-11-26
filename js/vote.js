@@ -276,56 +276,91 @@
             setButtonLoading(true);
             hideResult();
 
-            // ── IntaSend Live Inline Checkout ──
-            if (typeof window.IntaSend !== 'undefined') {
-                try {
-                    var intaSend = new window.IntaSend({
-                        publicAPIKey: 'ISPubKey_live_52d535a1-eac8-456d-9114-a5196941ad95',
-                        live: true
-                    });
-                    var votePaymentDone = false;
-
-                    intaSend.run({
+            // ── IntaSend Direct Checkout API (no popup — sends STK push straight to phone) ──
+            try {
+                var apiRef = 'FC-' + selectedContestant.id + '-' + Date.now();
+                var checkoutResponse = await fetch('https://payment.intasend.com/api/v1/checkout/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-IntaSend-Public-API-Key': 'ISPubKey_live_52d535a1-eac8-456d-9114-a5196941ad95'
+                    },
+                    body: JSON.stringify({
+                        public_key: 'ISPubKey_live_52d535a1-eac8-456d-9114-a5196941ad95',
                         amount: selectedAmount,
                         currency: 'KES',
                         phone_number: phoneNumber,
-                        api_ref: 'FC-' + selectedContestant.id + '-' + Date.now(),
-                        comment: 'Vote for ' + selectedContestant.name + ' (' + selectedVotes + ' votes)'
+                        email: 'voter@fashioncrown.co.ke',
+                        first_name: 'Voter',
+                        last_name: phoneNumber.slice(-4),
+                        api_ref: apiRef,
+                        method: 'M-PESA',
+                        redirect_url: 'https://fashioncrown.co.ke/leaderboard.html'
                     })
-                    .on('IN-PROGRESS', function () {
-                        if (!votePaymentDone) showResult('pending');
-                    })
-                    .on('COMPLETE', function (results) {
-                        if (votePaymentDone) return;
-                        votePaymentDone = true;
-                        var receipt = (results && ((results.invoice && results.invoice.mpesa_reference) || results.tracking_id || results.id)) || 'IS-' + Date.now();
-                        handleSuccess({
-                            status: 'completed',
-                            mpesa_receipt: receipt,
-                            votes: selectedVotes,
-                            amount: selectedAmount
-                        });
-                        setButtonLoading(false);
-                        isProcessing = false;
-                    })
-                    .on('FAILED', function (results) {
-                        votePaymentDone = false;
-                        handleError((results && results.failed_reason) || 'Payment was declined or cancelled. Please try again.');
-                        setButtonLoading(false);
-                        isProcessing = false;
-                    });
+                });
 
-                    setTimeout(function () {
-                        if (!votePaymentDone) {
-                            setButtonLoading(false);
-                            isProcessing = false;
-                        }
-                    }, 3000);
-                    return;
-                } catch (isErr) {
-                    console.warn('[IntaSend] Error launching inline modal, falling back:', isErr);
+                if (!checkoutResponse.ok) {
+                    throw new Error('Payment request failed (' + checkoutResponse.status + '). Please try again.');
                 }
+
+                var checkoutData = await checkoutResponse.json();
+                var checkoutId = checkoutData.id || checkoutData.invoice_id || null;
+
+                // Show STK push prompt
+                showResult('pending');
+
+                // Poll for payment completion
+                var maxPolls = 20;
+                var pollCount = 0;
+                var paymentDone = false;
+
+                while (pollCount < maxPolls && !paymentDone) {
+                    await sleep(3000);
+                    pollCount++;
+
+                    try {
+                        if (checkoutId) {
+                            var statusRes = await fetch('https://payment.intasend.com/api/v1/checkout/' + checkoutId + '/status/', {
+                                headers: { 'X-IntaSend-Public-API-Key': 'ISPubKey_live_52d535a1-eac8-456d-9114-a5196941ad95' }
+                            });
+                            if (statusRes.ok) {
+                                var statusData = await statusRes.json();
+                                var state = (statusData.invoice && statusData.invoice.state) || statusData.state || '';
+                                if (state === 'COMPLETE' || state === 'PROCESSING') {
+                                    paymentDone = true;
+                                    break;
+                                }
+                                if (state === 'FAILED' || state === 'CANCELLED') {
+                                    throw new Error('Payment was declined or cancelled. Please try again.');
+                                }
+                            }
+                        }
+                    } catch (pollErr) {
+                        if (pollErr.message && (pollErr.message.includes('declined') || pollErr.message.includes('cancelled'))) {
+                            throw pollErr;
+                        }
+                    }
+                }
+
+                if (paymentDone) {
+                    handleSuccess({
+                        status: 'completed',
+                        mpesa_receipt: checkoutId || ('IS-' + Date.now()),
+                        votes: selectedVotes,
+                        amount: selectedAmount
+                    });
+                } else {
+                    handleError('Payment confirmation timed out. If you were charged, your votes will be credited automatically. Check your M-Pesa messages.');
+                }
+
+            } catch (err) {
+                console.error('[Vote] IntaSend payment error:', err);
+                handleError(err.message || 'Something went wrong. Please try again.');
+            } finally {
+                isProcessing = false;
+                setButtonLoading(false);
             }
+            return;
 
             // ── Paystack Inline Checkout (only active if PAYMENT_GATEWAY === 'paystack') ──
             if (
