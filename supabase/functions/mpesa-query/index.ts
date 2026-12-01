@@ -42,6 +42,9 @@ const ALLOWED_ORIGINS = [
   "http://localhost:8080",
   "http://127.0.0.1",
   "http://127.0.0.1:8080",
+  "https://fashioncrown.co.ke",
+  "https://www.fashioncrown.co.ke",
+  "https://techwizzard657-hash.github.io",
 ];
 
 const CF_PAGES_DOMAIN = Deno.env.get("CLOUDFLARE_PAGES_DOMAIN");
@@ -53,6 +56,9 @@ function getCorsHeaders(origin: string | null): Record<string, string> {
   const isAllowed = origin && (
     ALLOWED_ORIGINS.includes(origin) ||
     origin.endsWith(".pages.dev") ||
+    origin.endsWith(".netlify.app") ||
+    origin.endsWith(".github.io") ||
+    origin.includes("fashioncrown.co.ke") ||
     origin.includes("localhost")
   );
 
@@ -127,7 +133,9 @@ serve(async (req: Request) => {
           votes: txn.votes,
           amount: txn.amount,
           mpesaReceipt: txn.mpesa_receipt,
+          mpesa_receipt: txn.mpesa_receipt,
           resultDescription: txn.result_description,
+          result_description: txn.result_description,
         },
         200,
         origin
@@ -170,6 +178,8 @@ serve(async (req: Request) => {
             status: "completed",
             votes: txn.votes,
             amount: txn.amount,
+            mpesaReceipt: receipt,
+            mpesa_receipt: receipt,
             resultDescription: "Payment verified successfully",
           },
           200,

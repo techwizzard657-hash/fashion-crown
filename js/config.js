@@ -484,47 +484,51 @@
 
         // ── Voting Methods ─────────────────────────────────────
         initiateVote: async function (contestantId, amount, phoneNumber) {
-            try {
-                if (isSupabaseConnected) {
-                    var result = await supabaseClient.functions.invoke('mpesa-stk-push', {
-                        body: { contestant_id: contestantId, amount: amount, phone_number: phoneNumber }
-                    });
-                    if (result.error) throw result.error;
-                    return result.data;
+            if (isSupabaseConnected) {
+                var result = await supabaseClient.functions.invoke('mpesa-stk-push', {
+                    body: { contestant_id: contestantId, amount: amount, phone_number: phoneNumber }
+                });
+                if (result.error) {
+                    var errMsg = result.error.message || 'Failed to initiate payment';
+                    if (result.error.context && typeof result.error.context.json === 'function') {
+                        try {
+                            var errBody = await result.error.context.json();
+                            if (errBody && errBody.error) errMsg = errBody.error;
+                        } catch (e) {}
+                    }
+                    throw new Error(errMsg);
                 }
-            } catch (err) {
-                console.warn('[MalonteAPI] initiateVote fallback:', err.message);
+                if (result.data && result.data.success === false) {
+                    throw new Error(result.data.error || result.data.message || 'Failed to initiate payment');
+                }
+                return result.data;
             }
             await mockDelay(1500);
             return { success: true, checkout_request_id: 'ws_CO_DEMO_' + Date.now(), message: 'STK push sent (demo mode)' };
         },
 
         checkVoteStatus: async function (checkoutRequestId, attemptNumber) {
-            try {
-                if (isSupabaseConnected) {
-                    var result = await supabaseClient.rpc('get_vote_status', {
-                        p_checkout_request_id: checkoutRequestId
-                    });
-                    if (result.error) throw result.error;
+            if (isSupabaseConnected) {
+                var result = await supabaseClient.rpc('get_vote_status', {
+                    p_checkout_request_id: checkoutRequestId
+                });
+                if (result.error) throw result.error;
 
-                    // If still pending after attempt 4 (~12s), actively query Safaricom
-                    if (result.data && result.data.status === 'pending' && attemptNumber && attemptNumber >= 4) {
-                        try {
-                            var queryRes = await supabaseClient.functions.invoke('mpesa-query', {
-                                body: { checkoutRequestId: checkoutRequestId }
-                            });
-                            if (queryRes.data && queryRes.data.status && queryRes.data.status !== 'pending') {
-                                return queryRes.data;
-                            }
-                        } catch (qErr) {
-                            console.warn('[FashionCrownAPI] mpesa-query check:', qErr.message);
+                // If still pending after attempt 4 (~12s), actively query gateway
+                if (result.data && result.data.status === 'pending' && attemptNumber && attemptNumber >= 4) {
+                    try {
+                        var queryRes = await supabaseClient.functions.invoke('mpesa-query', {
+                            body: { checkoutRequestId: checkoutRequestId }
+                        });
+                        if (queryRes.data && queryRes.data.status && queryRes.data.status !== 'pending') {
+                            return queryRes.data;
                         }
+                    } catch (qErr) {
+                        console.warn('[FashionCrownAPI] mpesa-query check:', qErr.message);
                     }
-
-                    return result.data;
                 }
-            } catch (err) {
-                console.warn('[FashionCrownAPI] checkVoteStatus fallback:', err.message);
+
+                return result.data;
             }
             await mockDelay(500);
             if (checkoutRequestId && checkoutRequestId.includes('DEMO')) {
@@ -684,16 +688,7 @@
                     .subscribe();
                 return function () { supabaseClient.removeChannel(channel); };
             }
-            // Demo mode: simulate random vote updates
-            var interval = setInterval(function () {
-                var contestants = MOCK_DATA.contestants;
-                var randomIdx = Math.floor(Math.random() * contestants.length);
-                var c = contestants[randomIdx];
-                var addVotes = Math.floor(Math.random() * 5) + 1;
-                c.vote_count += addVotes;
-                callback(cloneMock(c));
-            }, 8000 + Math.random() * 7000);
-            return function () { clearInterval(interval); };
+            return function () {};
         },
 
         subscribeToTransactions: function (callback) {
@@ -706,17 +701,7 @@
                     .subscribe();
                 return function () { supabaseClient.removeChannel(channel); };
             }
-            var interval = setInterval(function () {
-                var names = ['Amara Okafor', 'Liam Chen', 'Sofia Martinez', 'David Kimani', "Zara Ndung'u"];
-                var ids = ['cont-1', 'cont-2', 'cont-3', 'cont-4', 'cont-5'];
-                var ci = Math.floor(Math.random() * names.length);
-                var amount = (Math.floor(Math.random() * 20) + 1) * 50;
-                callback({
-                    id: 'txn-live-' + Date.now(), contestant_id: ids[ci], contestant_name: names[ci],
-                    amount: amount, votes: Math.floor(amount / 50), status: 'completed', created_at: new Date().toISOString()
-                });
-            }, 10000 + Math.random() * 10000);
-            return function () { clearInterval(interval); };
+            return function () {};
         },
 
         _mockData: MOCK_DATA,

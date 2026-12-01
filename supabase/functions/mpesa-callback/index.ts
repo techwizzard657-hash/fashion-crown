@@ -95,7 +95,7 @@ serve(async (req: Request) => {
       const challenge = body.challenge;
 
       // Verify challenge token if configured
-      if (INTASEND_WEBHOOK_CHALLENGE && challenge && challenge !== INTASEND_WEBHOOK_CHALLENGE) {
+      if (INTASEND_WEBHOOK_CHALLENGE && challenge !== INTASEND_WEBHOOK_CHALLENGE) {
         console.error("🚨 SECURITY: IntaSend challenge mismatch");
         return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401 });
       }

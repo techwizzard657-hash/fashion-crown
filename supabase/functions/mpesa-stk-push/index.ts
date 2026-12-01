@@ -11,7 +11,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.0";
 
 // IntaSend Configuration (Option 1: Hides personal name, no business docs required)
 const INTASEND_PUBLISHABLE_KEY = Deno.env.get("INTASEND_PUBLISHABLE_KEY") || "ISPubKey_live_52d535a1-eac8-456d-9114-a5196941ad95";
-const INTASEND_SECRET_KEY = Deno.env.get("INTASEND_SECRET_KEY") || "ISSecretKey_live_91647487-3ad8-447d-b16b-c4ed72233b0e";
+const INTASEND_SECRET_KEY = Deno.env.get("INTASEND_SECRET_KEY") || "";
 const INTASEND_ENV = Deno.env.get("INTASEND_ENV") || "production"; // 'sandbox' or 'production'
 
 // Direct Daraja Configuration (Optional fallback)
@@ -84,6 +84,7 @@ function getCorsHeaders(origin: string | null): Record<string, string> {
     ALLOWED_ORIGINS.includes(origin) ||
     origin.endsWith(".pages.dev") ||
     origin.endsWith(".netlify.app") ||
+    origin.endsWith(".github.io") ||
     origin.includes("fashioncrown.co.ke") ||
     origin.includes("localhost")
   );
@@ -347,6 +348,10 @@ serve(async (req: Request) => {
       // ═══════════════════════════════════════════════════════
       // INTASEND PAYMENT GATEWAY (Option 1: Privacy Preserved)
       // ═══════════════════════════════════════════════════════
+      if (!INTASEND_SECRET_KEY) {
+        console.error("Missing INTASEND_SECRET_KEY environment secret");
+        return jsonResponse({ success: false, error: "Payment gateway secret is not configured." }, 500, origin);
+      }
       console.log(`Initiating IntaSend STK Push for ${formattedPhone}, KSh ${numericAmount}`);
 
       const apiRef = `FC-${contestantId.slice(0, 4)}-${Date.now()}`;

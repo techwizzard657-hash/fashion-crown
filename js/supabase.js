@@ -560,20 +560,28 @@ window.MalonteAPI = {
 
     // ── Voting Methods ─────────────────────────────────────
     initiateVote: async function (contestantId, amount, phoneNumber) {
-        try {
-            if (isSupabaseConnected) {
-                const { data, error } = await supabaseClient.functions.invoke('mpesa-stk-push', {
-                    body: {
-                        contestant_id: contestantId,
-                        amount: amount,
-                        phone_number: phoneNumber
-                    }
-                });
-                if (error) throw error;
-                return data;
+        if (isSupabaseConnected) {
+            const { data, error } = await supabaseClient.functions.invoke('mpesa-stk-push', {
+                body: {
+                    contestant_id: contestantId,
+                    amount: amount,
+                    phone_number: phoneNumber
+                }
+            });
+            if (error) {
+                let errMsg = error.message || 'Failed to initiate payment';
+                if (error.context && typeof error.context.json === 'function') {
+                    try {
+                        const errBody = await error.context.json();
+                        if (errBody && errBody.error) errMsg = errBody.error;
+                    } catch (e) {}
+                }
+                throw new Error(errMsg);
             }
-        } catch (err) {
-            console.warn('[MalonteAPI] initiateVote fallback:', err.message);
+            if (data && data.success === false) {
+                throw new Error(data.error || data.message || 'Failed to initiate payment');
+            }
+            return data;
         }
         // Demo simulation
         await mockDelay(1500);
@@ -585,31 +593,27 @@ window.MalonteAPI = {
     },
 
     checkVoteStatus: async function (checkoutRequestId, attemptNumber) {
-        try {
-            if (isSupabaseConnected) {
-                const { data, error } = await supabaseClient.rpc('get_vote_status', {
-                    p_checkout_request_id: checkoutRequestId
-                });
-                if (error) throw error;
+        if (isSupabaseConnected) {
+            const { data, error } = await supabaseClient.rpc('get_vote_status', {
+                p_checkout_request_id: checkoutRequestId
+            });
+            if (error) throw error;
 
-                // Active query fallback after ~12s
-                if (data && data.status === 'pending' && attemptNumber && attemptNumber >= 4) {
-                    try {
-                        const queryRes = await supabaseClient.functions.invoke('mpesa-query', {
-                            body: { checkoutRequestId: checkoutRequestId }
-                        });
-                        if (queryRes.data && queryRes.data.status && queryRes.data.status !== 'pending') {
-                            return queryRes.data;
-                        }
-                    } catch (qErr) {
-                        console.warn('[FashionCrownAPI] mpesa-query check:', qErr.message);
+            // Active query fallback after ~12s
+            if (data && data.status === 'pending' && attemptNumber && attemptNumber >= 4) {
+                try {
+                    const queryRes = await supabaseClient.functions.invoke('mpesa-query', {
+                        body: { checkoutRequestId: checkoutRequestId }
+                    });
+                    if (queryRes.data && queryRes.data.status && queryRes.data.status !== 'pending') {
+                        return queryRes.data;
                     }
+                } catch (qErr) {
+                    console.warn('[FashionCrownAPI] mpesa-query check:', qErr.message);
                 }
-
-                return data;
             }
-        } catch (err) {
-            console.warn('[FashionCrownAPI] checkVoteStatus fallback:', err.message);
+
+            return data;
         }
         // Demo: always return completed after delay
         await mockDelay(500);
@@ -792,17 +796,7 @@ window.MalonteAPI = {
             return function () { supabaseClient.removeChannel(channel); };
         }
 
-        // Demo mode: simulate random vote updates every 8-15 seconds
-        var interval = setInterval(function () {
-            var contestants = MOCK_DATA.contestants;
-            var randomIdx = Math.floor(Math.random() * contestants.length);
-            var c = contestants[randomIdx];
-            var addVotes = Math.floor(Math.random() * 5) + 1;
-            c.vote_count += addVotes;
-            callback(cloneMock(c));
-        }, 8000 + Math.random() * 7000);
-
-        return function () { clearInterval(interval); };
+        return function () {};
     },
 
     subscribeToTransactions: function (callback) {
@@ -818,24 +812,7 @@ window.MalonteAPI = {
             return function () { supabaseClient.removeChannel(channel); };
         }
 
-        // Demo mode: simulate a new transaction every 10-20 seconds
-        var interval = setInterval(function () {
-            var names = ['Amara Okafor', 'Liam Chen', 'Sofia Martinez', 'David Kimani', "Zara Ndung'u"];
-            var ids = ['cont-1', 'cont-2', 'cont-3', 'cont-4', 'cont-5'];
-            var ci = Math.floor(Math.random() * names.length);
-            var amount = (Math.floor(Math.random() * 20) + 1) * 50;
-            callback({
-                id: 'txn-live-' + Date.now(),
-                contestant_id: ids[ci],
-                contestant_name: names[ci],
-                amount: amount,
-                votes: amount / 50,
-                status: 'completed',
-                created_at: new Date().toISOString()
-            });
-        }, 10000 + Math.random() * 10000);
-
-        return function () { clearInterval(interval); };
+        return function () {};
     },
 
     // ── Expose mock data reference (for voting page to update counts) ──

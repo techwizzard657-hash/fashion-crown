@@ -276,7 +276,54 @@
             setButtonLoading(true);
             hideResult();
 
-            // ── IntaSend Direct Checkout API (no popup — sends STK push straight to phone) ──
+            // ── Path A: Backend Connected (Supabase Edge Function -> Instant 1-Tap M-Pesa STK Push) ──
+            if (window.MalonteAPI && !window.MalonteAPI._isDemo) {
+                try {
+                    showResult('pending');
+                    var response = await MalonteAPI.initiateVote(selectedContestant.id, selectedAmount, phoneNumber);
+
+                    if (!response || !response.success) {
+                        throw new Error((response && (response.error || response.message)) || 'Failed to initiate payment');
+                    }
+
+                    var checkoutId = response.checkout_request_id || response.checkoutRequestId;
+                    if (!checkoutId) {
+                        throw new Error('No checkout request ID received from payment gateway');
+                    }
+
+                    var maxAttempts = 20;
+                    var attempts = 0;
+                    var pollResult = null;
+
+                    while (attempts < maxAttempts) {
+                        await sleep(3000);
+                        attempts++;
+
+                        pollResult = await MalonteAPI.checkVoteStatus(checkoutId, attempts);
+                        if (pollResult && pollResult.status === 'completed') {
+                            break;
+                        }
+                        if (pollResult && pollResult.status === 'failed') {
+                            throw new Error(pollResult.result_description || pollResult.resultDescription || 'Payment was declined');
+                        }
+                    }
+
+                    if (pollResult && pollResult.status === 'completed') {
+                        handleSuccess(pollResult);
+                    } else {
+                        handleError('Payment confirmation timed out. If you were charged, your votes will be credited automatically. Please check your M-Pesa messages.');
+                    }
+                } catch (err) {
+                    console.error('[Vote] Payment error:', err);
+                    handleError(err.message || 'Something went wrong. Please try again.');
+                } finally {
+                    isProcessing = false;
+                    setButtonLoading(false);
+                }
+                return;
+            }
+
+            // ── Path B: Static Fallback (redirect to IntaSend Express Checkout) ──
             try {
                 var apiRef = 'FC-' + selectedContestant.id + '-' + Date.now();
                 var checkoutResponse = await fetch('https://payment.intasend.com/api/v1/checkout/', {
@@ -295,6 +342,7 @@
                         last_name: phoneNumber.slice(-4),
                         api_ref: apiRef,
                         method: 'M-PESA',
+                        callback_url: 'https://fashioncrown.co.ke/leaderboard.html',
                         redirect_url: 'https://fashioncrown.co.ke/leaderboard.html'
                     })
                 });
@@ -304,164 +352,15 @@
                 }
 
                 var checkoutData = await checkoutResponse.json();
-                var checkoutId = checkoutData.id || checkoutData.invoice_id || null;
-
-                // Show STK push prompt
-                showResult('pending');
-
-                // Poll for payment completion
-                var maxPolls = 20;
-                var pollCount = 0;
-                var paymentDone = false;
-
-                while (pollCount < maxPolls && !paymentDone) {
-                    await sleep(3000);
-                    pollCount++;
-
-                    try {
-                        if (checkoutId) {
-                            var statusRes = await fetch('https://payment.intasend.com/api/v1/checkout/' + checkoutId + '/status/', {
-                                headers: { 'X-IntaSend-Public-API-Key': 'ISPubKey_live_52d535a1-eac8-456d-9114-a5196941ad95' }
-                            });
-                            if (statusRes.ok) {
-                                var statusData = await statusRes.json();
-                                var state = (statusData.invoice && statusData.invoice.state) || statusData.state || '';
-                                if (state === 'COMPLETE' || state === 'PROCESSING') {
-                                    paymentDone = true;
-                                    break;
-                                }
-                                if (state === 'FAILED' || state === 'CANCELLED') {
-                                    throw new Error('Payment was declined or cancelled. Please try again.');
-                                }
-                            }
-                        }
-                    } catch (pollErr) {
-                        if (pollErr.message && (pollErr.message.includes('declined') || pollErr.message.includes('cancelled'))) {
-                            throw pollErr;
-                        }
-                    }
-                }
-
-                if (paymentDone) {
-                    handleSuccess({
-                        status: 'completed',
-                        mpesa_receipt: checkoutId || ('IS-' + Date.now()),
-                        votes: selectedVotes,
-                        amount: selectedAmount
-                    });
-                } else {
-                    handleError('Payment confirmation timed out. If you were charged, your votes will be credited automatically. Check your M-Pesa messages.');
-                }
-
-            } catch (err) {
-                console.error('[Vote] IntaSend payment error:', err);
-                handleError(err.message || 'Something went wrong. Please try again.');
-            } finally {
-                isProcessing = false;
-                setButtonLoading(false);
-            }
-            return;
-
-            // ── Paystack Inline Checkout (only active if PAYMENT_GATEWAY === 'paystack') ──
-            if (
-                window.PAYMENT_GATEWAY === 'paystack' &&
-                typeof window.PaystackPop !== 'undefined' &&
-                window.PAYSTACK_PUBLIC_KEY &&
-                window.PAYSTACK_PUBLIC_KEY !== 'YOUR_PAYSTACK_PUBLIC_KEY' &&
-                window.PAYSTACK_PUBLIC_KEY.startsWith('pk_')
-            ) {
-                try {
-                    var handler = window.PaystackPop.setup({
-                        key: window.PAYSTACK_PUBLIC_KEY,
-                        email: 'voter_' + phoneNumber + '@fashioncrown.co.ke',
-                        amount: selectedAmount * 100,
-                        currency: 'KES',
-                        channels: ['mobile_money', 'card'],
-                        mobile_money: {
-                            phone: phoneNumber,
-                            provider: 'mpesa'
-                        },
-                        metadata: {
-                            custom_fields: [
-                                { display_name: 'Contestant', variable_name: 'contestant_name', value: selectedContestant.name },
-                                { display_name: 'Contestant ID', variable_name: 'contestant_id', value: selectedContestant.id },
-                                { display_name: 'Votes', variable_name: 'votes', value: selectedVotes },
-                                { display_name: 'Phone Number', variable_name: 'phone_number', value: phoneNumber }
-                            ]
-                        },
-                        callback: function (response) {
-                            var receipt = response.reference || response.trxref || 'PS-' + Date.now();
-                            handleSuccess({
-                                status: 'completed',
-                                mpesa_receipt: receipt,
-                                votes: selectedVotes,
-                                amount: selectedAmount
-                            });
-                            setButtonLoading(false);
-                            isProcessing = false;
-                        },
-                        onClose: function () {
-                            setButtonLoading(false);
-                            isProcessing = false;
-                        }
-                    });
-                    handler.openIframe();
+                if (checkoutData && checkoutData.url) {
+                    window.location.href = checkoutData.url;
                     return;
-                } catch (psErr) {
-                    console.warn('[PaystackPop] Error launching inline modal, falling back to direct:', psErr);
-                }
-            }
-
-            try {
-                // Step 1: Initiate STK push
-                showResult('pending');
-                var response = await MalonteAPI.initiateVote(selectedContestant.id, selectedAmount, phoneNumber);
-
-                if (!response || !response.success) {
-                    throw new Error(response ? response.message : 'Failed to initiate payment');
                 }
 
-                var checkoutId = response.checkout_request_id || response.checkoutRequestId;
-                if (!checkoutId) {
-                    throw new Error('No checkout request ID received from payment gateway');
-                }
-
-                // Step 2: Poll for payment status
-                var maxAttempts = 20; // 60 seconds max
-                var attempts = 0;
-                var pollResult = null;
-
-                while (attempts < maxAttempts) {
-                    await sleep(3000);
-                    attempts++;
-
-                    try {
-                        pollResult = await MalonteAPI.checkVoteStatus(checkoutId, attempts);
-                        if (pollResult && pollResult.status === 'completed') {
-                            break;
-                        }
-                        if (pollResult && pollResult.status === 'failed') {
-                            throw new Error(pollResult.result_description || 'Payment was declined');
-                        }
-                    } catch (pollErr) {
-                        if (pollErr.message && !pollErr.message.includes('pending')) {
-                            throw pollErr;
-                        }
-                    }
-                }
-
-                if (pollResult && pollResult.status === 'completed') {
-                    // Success!
-                    handleSuccess(pollResult);
-                } else {
-                    // Timeout
-                    handleError('Payment confirmation timed out. If you were charged, your votes will be credited automatically. Please check your M-Pesa messages.');
-                }
-
+                throw new Error('Could not initialize payment link. Please try again.');
             } catch (err) {
-                console.error('[Vote] Payment error:', err);
+                console.error('[Vote] IntaSend checkout error:', err);
                 handleError(err.message || 'Something went wrong. Please try again.');
-            } finally {
                 isProcessing = false;
                 setButtonLoading(false);
             }
