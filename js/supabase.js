@@ -3,9 +3,9 @@
    ========================================================= */
 
 // ── Configuration ──────────────────────────────────────────
-const SUPABASE_URL = 'YOUR_SUPABASE_URL';
-const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
-const PAYMENT_GATEWAY = 'daraja'; // 'daraja' (Direct Safaricom M-Pesa) or 'paystack'
+const SUPABASE_URL = 'https://znnelzzewdctgujifski.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_3Obm72ww2OKpWHuOd-g0IQ_gIKvdp2Z';
+const PAYMENT_GATEWAY = 'intasend'; // 'intasend' (via Supabase Edge Functions)
 const PAYSTACK_PUBLIC_KEY = 'pk_test_64f386c737b3ee26f83738f3b7828e86367282e1';
 
 if (typeof window !== 'undefined') {

@@ -339,3 +339,11 @@ GRANT EXECUTE ON FUNCTION credit_votes(TEXT, TEXT, NUMERIC) TO service_role;
 GRANT EXECUTE ON FUNCTION check_rate_limit(TEXT, INT, INT, INT) TO service_role;
 GRANT EXECUTE ON FUNCTION get_vote_status(TEXT) TO anon, authenticated, service_role;
 GRANT EXECUTE ON FUNCTION get_public_stats(UUID) TO anon, authenticated, service_role;
+
+-- Explicit table privileges (paired with RLS policies)
+GRANT USAGE ON SCHEMA public TO anon, authenticated, service_role;
+GRANT SELECT ON public.competitions, public.contestants, public.public_transactions TO anon, authenticated;
+GRANT INSERT, UPDATE, DELETE ON public.competitions, public.contestants TO authenticated;
+GRANT SELECT ON public.transactions, public.security_audit_logs TO authenticated;
+GRANT ALL ON ALL TABLES IN SCHEMA public TO service_role;
+GRANT ALL ON ALL SEQUENCES IN SCHEMA public TO service_role;

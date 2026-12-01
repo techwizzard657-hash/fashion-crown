@@ -12,10 +12,10 @@
     'use strict';
 
     // ── Configuration ──────────────────────────────────────────
-    var SUPABASE_URL = 'YOUR_SUPABASE_URL';
-    var SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
-    // 'daraja' for direct Safaricom M-Pesa Till integration; 'paystack' for Paystack modal
-    var PAYMENT_GATEWAY = 'daraja';
+    var SUPABASE_URL = 'https://znnelzzewdctgujifski.supabase.co';
+    var SUPABASE_ANON_KEY = 'sb_publishable_3Obm72ww2OKpWHuOd-g0IQ_gIKvdp2Z';
+    // 'intasend' via Supabase Edge Functions for instant 1-tap M-Pesa STK Push
+    var PAYMENT_GATEWAY = 'intasend';
     var PAYSTACK_PUBLIC_KEY = 'pk_test_64f386c737b3ee26f83738f3b7828e86367282e1';
 
     window.PAYMENT_GATEWAY = PAYMENT_GATEWAY;
