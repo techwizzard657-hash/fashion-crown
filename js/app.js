@@ -673,7 +673,7 @@
                 );
                 form.reset();
                 if (photoPreview) photoPreview.innerHTML = '<i class="fa-solid fa-camera"></i>';
-                if (photoLabel) photoLabel.textContent = 'Tap to upload a clear portrait photo';
+                if (photoLabel) photoLabel.textContent = 'Tap to upload a clear half-body picture';
             } else {
                 var subject = encodeURIComponent('Fashion Crown 2026 Application — ' + fullName);
                 var plainBody =
@@ -688,7 +688,7 @@
                 showAppStatus(
                     '<i class="fa-solid fa-envelope-open-text" style="font-size:1.35rem; margin-bottom:6px;"></i><br>' +
                     '<strong>Complete Your Submission via Email</strong><br>' +
-                    'Click below to send your pre-filled application (and attach your portrait photo) directly to <strong>support@fashioncrown.co.ke</strong>.<br>' +
+                    'Click below to send your pre-filled application (and attach your half-body picture) directly to <strong>support@fashioncrown.co.ke</strong>.<br>' +
                     '<div style="margin-top:12px; display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">' +
                         '<a href="' + mailtoUrl + '" class="btn btn-gold" style="padding:10px 18px; font-size:0.86rem;"><i class="fa-solid fa-paper-plane"></i> Send Application Email</a>' +
                     '</div>',
