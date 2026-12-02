@@ -20,6 +20,8 @@
 
     window.PAYMENT_GATEWAY = PAYMENT_GATEWAY;
     window.PAYSTACK_PUBLIC_KEY = PAYSTACK_PUBLIC_KEY;
+    // Set to true while recruiting contenders; flip to false when ready to launch public voting
+    window.CASTING_MODE = true;
 
     // ── Client Initialisation ──────────────────────────────────
     var supabaseClient = null;
@@ -702,6 +704,44 @@
                 return function () { supabaseClient.removeChannel(channel); };
             }
             return function () {};
+        },
+
+        // ── Casting Applications ──────────────────────────────
+        submitApplication: async function (appData, photoFile) {
+            if (!isSupabaseConnected) {
+                return { success: false, fallbackEmail: true };
+            }
+            try {
+                var photoUrl = null;
+                if (photoFile) {
+                    var ext = (photoFile.name || 'photo.jpg').split('.').pop();
+                    var fileName = 'app_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8) + '.' + ext;
+                    var upRes = await supabaseClient.storage.from('application-photos').upload(fileName, photoFile, {
+                        cacheControl: '3600',
+                        upsert: false
+                    });
+                    if (!upRes.error) {
+                        var urlRes = supabaseClient.storage.from('application-photos').getPublicUrl(fileName);
+                        photoUrl = urlRes && urlRes.data ? urlRes.data.publicUrl : null;
+                    }
+                }
+                var payload = {
+                    full_name: appData.full_name,
+                    email: appData.email,
+                    phone: appData.phone,
+                    city: appData.city || null,
+                    social_handle: appData.social_handle || null,
+                    why_compete: appData.why_compete,
+                    photo_url: photoUrl,
+                    status: 'pending'
+                };
+                var insRes = await supabaseClient.from('applications').insert(payload);
+                if (insRes.error) throw insRes.error;
+                return { success: true, photo_url: photoUrl };
+            } catch (err) {
+                console.warn('[FashionCrownAPI] submitApplication fallback to email:', err.message);
+                return { success: false, fallbackEmail: true, message: err.message };
+            }
         },
 
         _mockData: MOCK_DATA,

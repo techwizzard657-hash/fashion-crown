@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Selecting The New Face of Fashion Crown 2026. Kenya's premier model & style icon search. Support your favourite contender.">
+    <meta name="description" content="Fashion Crown Company — Open casting call for the next official Face & Brand Ambassador of Fashion Crown 2026. Apply now.">
     <meta name="theme-color" content="#F0E5DB">
     <title>Selecting The New Face of Fashion Crown 2026</title>
 
@@ -16,7 +16,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
     <!-- Stylesheets -->
-    <link rel="stylesheet" href="css/style.css?v=20261126">
+    <link rel="stylesheet" href="css/style.css?v=20261202">
     <link rel="stylesheet" href="css/animations.css">
 
     <style>
@@ -267,7 +267,7 @@
         }
     </style>
 </head>
-<body>
+<body class="casting-mode">
 
     <!-- ============================================ -->
     <!-- NAVIGATION -->
@@ -280,9 +280,11 @@
             </button>
             <ul class="nav-menu" id="nav-menu">
                 <li><a href="index.html" class="nav-link active">Home</a></li>
-                <li><a href="contestants.html" class="nav-link">Contenders</a></li>
-                <li><a href="vote.html" class="nav-link">Vote</a></li>
-                <li><a href="leaderboard.html" class="nav-link">Leaderboard</a></li>
+                <li data-casting-only="true"><a href="#apply-section" class="nav-link">Apply</a></li>
+                <li><a href="#about-section" class="nav-link">About</a></li>
+                <li data-voting-only="true"><a href="contestants.html" class="nav-link">Contenders</a></li>
+                <li data-voting-only="true"><a href="vote.html" class="nav-link">Vote</a></li>
+                <li data-voting-only="true"><a href="leaderboard.html" class="nav-link">Leaderboard</a></li>
             </ul>
         </div>
     </nav>
@@ -295,14 +297,25 @@
         <div class="hero-overlay"></div>
         <div class="hero-particles" id="hero-particles"></div>
         <div class="hero-content">
-            <p class="hero-label scroll-animate"><i class="fa-solid fa-crown" style="color: var(--accent-pink); margin-right: 6px;"></i> Official Brand Ambassador Search · 2026</p>
-            <h1 class="scroll-animate">Selecting The New <span class="gold-text">Face</span> of Fashion Crown</h1>
-            <p class="hero-description scroll-animate">Kenya's premier model & style icon search. Vote to crown the next official face and brand ambassador for Fashion Crown 2026.</p>
-            <div class="hero-cta scroll-animate">
+            <p class="hero-label scroll-animate" data-casting-only="true"><i class="fa-solid fa-crown" style="color: var(--accent-pink); margin-right: 6px;"></i> Open Casting Call · Fashion Crown Company</p>
+            <p class="hero-label scroll-animate" data-voting-only="true"><i class="fa-solid fa-crown" style="color: var(--accent-pink); margin-right: 6px;"></i> Official Brand Ambassador Search · 2026</p>
+
+            <h1 class="scroll-animate" data-casting-only="true">Looking for the Next <span class="gold-text">Face</span> of Fashion Crown</h1>
+            <h1 class="scroll-animate" data-voting-only="true">Selecting The New <span class="gold-text">Face</span> of Fashion Crown</h1>
+
+            <p class="hero-description scroll-animate" data-casting-only="true">We are searching for the next official Face &amp; Brand Ambassador for Fashion Crown 2026. Public voting is currently paused while applications are open — apply below and tell us why you belong on our official lineup.</p>
+            <p class="hero-description scroll-animate" data-voting-only="true">Kenya's premier fashion company search. Vote to crown the next official face and brand ambassador for Fashion Crown 2026.</p>
+
+            <div class="hero-cta scroll-animate" data-casting-only="true">
+                <a href="#apply-section" class="btn btn-gold btn-lg"><i class="fas fa-crown"></i> Apply to Be a Contender</a>
+                <a href="#about-section" class="btn btn-outline btn-lg">About Fashion Crown</a>
+            </div>
+
+            <div class="hero-cta scroll-animate" data-voting-only="true">
                 <a href="vote.html" class="btn btn-gold btn-lg"><i class="fas fa-crown"></i> Vote for the New Face</a>
                 <a href="contestants.html" class="btn btn-outline btn-lg">Explore Contenders</a>
             </div>
-            <div class="hero-countdown scroll-animate">
+            <div class="hero-countdown scroll-animate" data-voting-only="true">
                 <p class="countdown-title" style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.2em; color: #E2D5C7; margin-bottom: 20px;">Coronation Countdown</p>
                 <div class="countdown-timer" id="countdown-timer">
                     <!-- Built by countdown.js -->
@@ -315,9 +328,9 @@
     </section>
 
     <!-- ============================================ -->
-    <!-- STATS BAR -->
+    <!-- STATS BAR (VOTING PHASE ONLY) -->
     <!-- ============================================ -->
-    <section class="stats-section">
+    <section class="stats-section" data-voting-only="true">
         <div class="container">
             <div class="stats-bar">
                 <div class="stat-item scroll-animate">
@@ -345,14 +358,14 @@
     </section>
 
     <!-- ============================================ -->
-    <!-- FEATURED CONTESTANTS -->
+    <!-- FEATURED CONTESTANTS (VOTING PHASE ONLY) -->
     <!-- ============================================ -->
-    <section class="section" id="contestants-section">
+    <section class="section" id="contestants-section" data-voting-only="true">
         <div class="container">
             <div class="section-header scroll-animate" style="text-align: center; margin-bottom: 60px;">
                 <p class="section-label">Official Contenders</p>
                 <h2 class="section-title">Contenders for the <span class="gold-text">New Face</span></h2>
-                <p style="color: var(--text-secondary); max-width: 520px; margin: 16px auto 0; font-weight: 300;">Discover the visionary models and style trailblazers competing to become the official face of Fashion Crown Kenya.</p>
+                <p style="color: var(--text-secondary); max-width: 520px; margin: 16px auto 0; font-weight: 300;">Discover the visionary models and style trailblazers competing to become the official face and brand ambassador of Fashion Crown Kenya.</p>
             </div>
             <div class="contestants-list" id="contestants-grid" style="display: flex; flex-direction: column; gap: 24px; max-width: 900px; margin: 0 auto;">
                 <!-- Populated by app.js -->
@@ -364,9 +377,125 @@
     </section>
 
     <!-- ============================================ -->
-    <!-- THE CORONATION PROCESS (COMPACT 3-STEP STRIP) -->
+    <!-- CASTING CALL & CONTENDER APPLICATION (PRE-LAUNCH) -->
     <!-- ============================================ -->
-    <section class="section" style="padding: 36px 0; background: var(--bg-surface); border-top: 1px solid var(--border-subtle); border-bottom: 1px solid var(--border-subtle);">
+    <section class="section" style="padding: 36px 0; background: var(--bg-surface); border-top: 1px solid var(--border-subtle); border-bottom: 1px solid var(--border-subtle);" data-casting-only="true">
+        <div class="container">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; align-items: center;">
+                <div style="display: flex; align-items: center; gap: 14px;">
+                    <div style="width: 44px; height: 44px; border-radius: 12px; background: rgba(255,77,109,0.12); color: #FF4D6D; display: flex; align-items: center; justify-content: center; font-size: 1.15rem; flex-shrink: 0;">
+                        <i class="fa-solid fa-paper-plane"></i>
+                    </div>
+                    <div>
+                        <h4 style="font-size: 0.95rem; font-weight: 700; color: var(--text-primary); margin: 0 0 2px;">1. Submit Application</h4>
+                        <p style="font-size: 0.8rem; color: var(--text-muted); margin: 0;">Tell us why you want to be the Next Face of Fashion Crown</p>
+                    </div>
+                </div>
+                <div style="display: flex; align-items: center; gap: 14px;">
+                    <div style="width: 44px; height: 44px; border-radius: 12px; background: rgba(255,77,109,0.12); color: #FF4D6D; display: flex; align-items: center; justify-content: center; font-size: 1.15rem; flex-shrink: 0;">
+                        <i class="fa-solid fa-file-signature"></i>
+                    </div>
+                    <div>
+                        <h4 style="font-size: 0.95rem; font-weight: 700; color: var(--text-primary); margin: 0 0 2px;">2. Shortlist &amp; Agreement</h4>
+                        <p style="font-size: 0.8rem; color: var(--text-muted); margin: 0;">Selected contenders sign our official finalist agreement</p>
+                    </div>
+                </div>
+                <div style="display: flex; align-items: center; gap: 14px;">
+                    <div style="width: 44px; height: 44px; border-radius: 12px; background: rgba(255,77,109,0.12); color: #FF4D6D; display: flex; align-items: center; justify-content: center; font-size: 1.15rem; flex-shrink: 0;">
+                        <i class="fa-solid fa-crown"></i>
+                    </div>
+                    <div>
+                        <h4 style="font-size: 0.95rem; font-weight: 700; color: var(--text-primary); margin: 0 0 2px;">3. Public Selection Launch</h4>
+                        <p style="font-size: 0.8rem; color: var(--text-muted); margin: 0;">Official faces go live to crown our 2026 Brand Ambassador</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" id="apply-section" style="padding: 72px 0;" data-casting-only="true">
+        <div class="container">
+            <div class="section-header scroll-animate" style="text-align: center; margin-bottom: 40px;">
+                <p class="section-label">Contender Applications Open</p>
+                <h2 class="section-title">Apply for the Next <span class="gold-text">Face of Fashion Crown</span></h2>
+                <p style="color: var(--text-secondary); max-width: 580px; margin: 14px auto 0; font-weight: 300;">
+                    Saw our casting call? Apply right below with your photo and tell us why you want to represent Fashion Crown Company as our next official Face &amp; Brand Ambassador.
+                </p>
+            </div>
+
+            <div class="casting-card scroll-animate">
+                <form id="casting-application-form" novalidate>
+                    <div class="casting-form-grid">
+                        <div class="casting-field">
+                            <label for="app-full-name">Full Name *</label>
+                            <input type="text" id="app-full-name" name="full_name" placeholder="e.g. Amina Wanjiku" required>
+                        </div>
+                        <div class="casting-field">
+                            <label for="app-email">Email Address *</label>
+                            <input type="email" id="app-email" name="email" placeholder="you@example.com" required>
+                        </div>
+                        <div class="casting-field">
+                            <label for="app-phone">Phone / WhatsApp Number *</label>
+                            <input type="tel" id="app-phone" name="phone" placeholder="0712 345 678" required>
+                        </div>
+                        <div class="casting-field">
+                            <label for="app-city">City / County</label>
+                            <input type="text" id="app-city" name="city" placeholder="e.g. Nairobi, Mombasa, Kisumu">
+                        </div>
+                        <div class="casting-field casting-form-full">
+                            <label for="app-social">Instagram / TikTok Handle</label>
+                            <input type="text" id="app-social" name="social_handle" placeholder="e.g. @yourhandle">
+                        </div>
+                        <div class="casting-field casting-form-full">
+                            <label for="app-photo">Portrait Photo</label>
+                            <label class="casting-photo-drop" for="app-photo">
+                                <div class="casting-photo-preview" id="app-photo-preview">
+                                    <i class="fa-solid fa-camera"></i>
+                                </div>
+                                <div>
+                                    <div style="font-weight: 600; color: var(--mocha, #474329); font-size: 0.92rem;" id="app-photo-label">Tap to upload a clear portrait photo</div>
+                                    <div style="font-size: 0.78rem; color: var(--text-muted, #6B6543); margin-top: 2px;">JPG, PNG or WebP (portrait / headshot recommended)</div>
+                                </div>
+                            </label>
+                            <input type="file" id="app-photo" accept="image/*" style="display: none;">
+                        </div>
+                        <div class="casting-field casting-form-full">
+                            <label for="app-why">Why do you want to be a Fashion Crown contender? *</label>
+                            <textarea id="app-why" name="why_compete" rows="4" placeholder="Tell us about your style, personality, and why you would make a great official Face &amp; Brand Ambassador for Fashion Crown 2026..." required></textarea>
+                        </div>
+                        <div class="casting-form-full">
+                            <label class="casting-agreement">
+                                <input type="checkbox" id="app-agree" required>
+                                <span>I confirm my details are accurate and understand that shortlisted applicants will sign an official finalist agreement with Fashion Crown Company before public voting launches.</span>
+                            </label>
+                        </div>
+                        <div class="casting-form-full" style="margin-top: 6px;">
+                            <button type="submit" class="casting-submit-btn" id="app-submit-btn">
+                                <i class="fa-solid fa-paper-plane"></i>
+                                <span id="app-submit-text">Submit Application</span>
+                            </button>
+                        </div>
+                    </div>
+                </form>
+
+                <div id="app-status-box" style="display: none; margin-top: 20px; padding: 18px; border-radius: 12px; font-size: 0.92rem; text-align: center;"></div>
+
+                <div style="margin-top: 22px; padding-top: 18px; border-top: 1px solid #EFE6DB; text-align: center;">
+                    <p style="font-size: 0.84rem; color: var(--text-secondary, #6B6543); margin-bottom: 10px;">
+                        Prefer sending your story and photos straight by email?
+                    </p>
+                    <a id="app-mailto-direct" href="mailto:support@fashioncrown.co.ke?subject=Fashion%20Crown%202026%20Contender%20Application" class="btn btn-outline" style="font-size: 0.86rem; padding: 10px 20px;">
+                        <i class="fa-solid fa-envelope" style="margin-right: 6px;"></i> Email support@fashioncrown.co.ke
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================ -->
+    <!-- THE CORONATION PROCESS (VOTING PHASE ONLY) -->
+    <!-- ============================================ -->
+    <section class="section" style="padding: 36px 0; background: var(--bg-surface); border-top: 1px solid var(--border-subtle); border-bottom: 1px solid var(--border-subtle);" data-voting-only="true">
         <div class="container">
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; align-items: center;">
                 <div style="display: flex; align-items: center; gap: 14px;">
@@ -401,9 +530,9 @@
     </section>
 
     <!-- ============================================ -->
-    <!-- ESSENTIAL RULES & FAQS (COMPACT) -->
+    <!-- ESSENTIAL RULES & FAQS (VOTING PHASE ONLY) -->
     <!-- ============================================ -->
-    <section class="section" style="padding: 50px 0;">
+    <section class="section" style="padding: 50px 0;" data-voting-only="true">
         <div class="container" style="max-width: 960px;">
             <div class="section-header" style="text-align: center; margin-bottom: 36px;">
                 <p class="section-label">Information</p>
@@ -458,17 +587,62 @@
     </section>
 
     <!-- ============================================ -->
+    <!-- ABOUT FASHION CROWN (BOTTOM OF HOMEPAGE) -->
+    <!-- ============================================ -->
+    <section class="section about-section" id="about-section" style="padding: 72px 0;">
+        <div class="container" style="max-width: 980px;">
+            <div class="section-header scroll-animate" style="text-align: center; margin-bottom: 24px;">
+                <p class="section-label">About Fashion Crown Company</p>
+                <h2 class="section-title">What We Are <span class="gold-text">Carrying On</span></h2>
+                <p style="color: var(--text-secondary); max-width: 720px; margin: 16px auto 0; font-size: 1rem; line-height: 1.75;">
+                    <strong>Fashion Crown</strong> is a Kenyan fashion company searching for our next official <strong>Face &amp; Brand Ambassador for Fashion Crown 2026</strong>. Rather than an awards ceremony, this campaign is a dedicated brand search to discover authentic talent ready to headline our upcoming collections, editorial campaigns, and runway showcases.
+                </p>
+            </div>
+
+            <div class="about-pillars">
+                <div class="about-pillar scroll-animate">
+                    <div class="about-pillar-icon"><i class="fa-solid fa-camera-retro"></i></div>
+                    <h3 style="font-family: 'Playfair Display', serif; font-size: 1.12rem; margin-bottom: 8px; color: var(--text-primary);">Phase 1: Open Casting</h3>
+                    <p style="font-size: 0.88rem; color: var(--text-secondary); line-height: 1.65; margin: 0;">We are currently accepting applications from aspiring models and style icons across Kenya explaining why they want to be our next Face &amp; Brand Ambassador.</p>
+                </div>
+                <div class="about-pillar scroll-animate">
+                    <div class="about-pillar-icon"><i class="fa-solid fa-handshake"></i></div>
+                    <h3 style="font-family: 'Playfair Display', serif; font-size: 1.12rem; margin-bottom: 8px; color: var(--text-primary);">Phase 2: Official Agreements</h3>
+                    <p style="font-size: 0.88rem; color: var(--text-secondary); line-height: 1.65; margin: 0;">Shortlisted contenders are contacted by our team to sign an official finalist agreement before their portraits are unveiled on the platform.</p>
+                </div>
+                <div class="about-pillar scroll-animate">
+                    <div class="about-pillar-icon"><i class="fa-solid fa-crown"></i></div>
+                    <h3 style="font-family: 'Playfair Display', serif; font-size: 1.12rem; margin-bottom: 8px; color: var(--text-primary);">Phase 3: Ambassador Selection</h3>
+                    <p style="font-size: 0.88rem; color: var(--text-secondary); line-height: 1.65; margin: 0;">Once our finalists are locked in, public voting launches to crown the official Face &amp; Brand Ambassador for Fashion Crown 2026.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================ -->
     <!-- CTA BANNER -->
     <!-- ============================================ -->
-    <section class="cta-banner">
+    <section class="cta-banner" data-voting-only="true">
         <div class="cta-bg"></div>
         <div class="cta-overlay"></div>
         <div class="cta-content container scroll-animate">
             <h2>Who Will Become The New <span class="gold-text">Face of Fashion Crown</span>?</h2>
-            <p>Every vote brings your favourite contender closer to the crown and official brand ambassadorship.</p>
+            <p>Vote to crown the next official face and brand ambassador for Fashion Crown 2026.</p>
             <div style="display: flex; gap: 16px; justify-content: center; flex-wrap: wrap;">
                 <a href="vote.html" class="btn btn-gold btn-lg"><i class="fas fa-crown"></i> Vote for the New Face</a>
                 <a href="leaderboard.html" class="btn btn-outline btn-lg" style="border-color: #FFFFFF; color: #FFFFFF;"><i class="fas fa-trophy"></i> View Standings</a>
+            </div>
+        </div>
+    </section>
+
+    <section class="cta-banner" data-casting-only="true">
+        <div class="cta-bg"></div>
+        <div class="cta-overlay"></div>
+        <div class="cta-content container scroll-animate">
+            <h2>Ready to Become the Next <span class="gold-text">Face of Fashion Crown</span>?</h2>
+            <p>Applications are open now. Share your story for a chance to join our official 2026 Brand Ambassador lineup.</p>
+            <div style="display: flex; gap: 16px; justify-content: center; flex-wrap: wrap;">
+                <a href="#apply-section" class="btn btn-gold btn-lg"><i class="fas fa-crown"></i> Apply Now</a>
             </div>
         </div>
     </section>
@@ -481,7 +655,7 @@
             <div class="footer-content">
                 <div class="footer-brand">
                     <a href="index.html" class="footer-logo"><i class="fa-solid fa-crown"></i> FASHION CROWN</a>
-                    <p class="footer-tagline">Kenya's premier online fashion awards platform. Crowning extraordinary talent, visionary design, and cultural elegance.</p>
+                    <p class="footer-tagline">Fashion Crown Company — searching for Kenya's next official Face &amp; Brand Ambassador for Fashion Crown 2026.</p>
                     <div class="footer-social">
                         <a href="#" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
                         <a href="#" aria-label="X (Twitter)"><i class="fab fa-x-twitter"></i></a>
@@ -493,9 +667,11 @@
                     <h4 style="font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.15em; color: var(--text-primary, #F5F5F5); margin-bottom: 20px;">Quick Links</h4>
                     <div class="footer-links">
                         <a href="index.html">Home</a>
-                        <a href="contestants.html">Contenders</a>
-                        <a href="vote.html">Vote for the Crown</a>
-                        <a href="leaderboard.html">Crown Standings</a>
+                        <a href="#apply-section" data-casting-only="true">Apply Now</a>
+                        <a href="#about-section">About Fashion Crown</a>
+                        <a href="contestants.html" data-voting-only="true">Contenders</a>
+                        <a href="vote.html" data-voting-only="true">Vote for the Crown</a>
+                        <a href="leaderboard.html" data-voting-only="true">Crown Standings</a>
                     </div>
                 </div>
                 <div>
@@ -510,13 +686,12 @@
                     <h4 style="font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.15em; color: var(--text-primary, #F5F5F5); margin-bottom: 20px;">Contact</h4>
                     <div class="footer-links">
                         <a href="mailto:support@fashioncrown.co.ke"><i class="fas fa-envelope" style="margin-right: 8px; color: var(--gold, #C9A84C);"></i> support@fashioncrown.co.ke</a>
-                        <a href="tel:+254791541386"><i class="fab fa-whatsapp" style="margin-right: 8px; color: var(--gold, #C9A84C);"></i> +254 791 541 386</a>
                         <a href="#"><i class="fas fa-map-marker-alt" style="margin-right: 8px; color: var(--gold, #C9A84C);"></i> Nairobi, Kenya</a>
                     </div>
                 </div>
             </div>
             <div class="footer-bottom" style="text-align: center; border-top: 1px solid rgba(226, 213, 199, 0.2); padding-top: 24px; margin-top: 36px;">
-                <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 8px;">
+                <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 8px;" data-voting-only="true">
                     <i class="fa-solid fa-shield-halved" style="color: #10B981; margin-right: 6px;"></i> Payments securely processed by <strong>IntaSend Solutions Limited</strong> (Licensed Payment Service Provider in Kenya).
                 </p>
                 <p>&copy; 2026 Fashion Crown Kenya. All rights reserved.</p>
@@ -528,10 +703,10 @@
     <!-- SCRIPTS -->
     <!-- ============================================ -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="js/supabase.js?v=20261201"></script>
-    <script src="js/config.js?v=20261201"></script>
-    <script src="js/countdown.js?v=20261120"></script>
-    <script src="js/app.js?v=20261201"></script>
+    <script src="js/supabase.js?v=20261202"></script>
+    <script src="js/config.js?v=20261202"></script>
+    <script src="js/countdown.js?v=20261202"></script>
+    <script src="js/app.js?v=20261202"></script>
 
     <!-- Navbar scroll effect -->
     <script>

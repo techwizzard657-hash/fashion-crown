@@ -11,11 +11,11 @@
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Inter:wght@200;300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <!-- Stylesheets -->
-    <link rel="stylesheet" href="css/style.css?v=20261126">
+    <link rel="stylesheet" href="css/style.css?v=20261202">
     <link rel="stylesheet" href="css/animations.css">
 
 </head>
-<body>
+<body class="casting-mode">
 
     <!-- Navigation -->
     <nav class="navbar scrolled" id="navbar">
@@ -26,9 +26,11 @@
             </button>
             <ul class="nav-menu" id="nav-menu">
                 <li><a href="index.html" class="nav-link">Home</a></li>
-                <li><a href="contestants.html" class="nav-link active">Contenders</a></li>
-                <li><a href="vote.html" class="nav-link">Vote</a></li>
-                <li><a href="leaderboard.html" class="nav-link">Leaderboard</a></li>
+                <li data-casting-only="true"><a href="index.html#apply-section" class="nav-link">Apply</a></li>
+                <li data-casting-only="true"><a href="index.html#about-section" class="nav-link">About</a></li>
+                <li data-voting-only="true"><a href="contestants.html" class="nav-link active">Contenders</a></li>
+                <li data-voting-only="true"><a href="vote.html" class="nav-link">Vote</a></li>
+                <li data-voting-only="true"><a href="leaderboard.html" class="nav-link">Leaderboard</a></li>
             </ul>
         </div>
     </nav>
@@ -43,8 +45,22 @@
         </div>
     </section>
 
+    <!-- Casting Open Notice (Pre-Launch) -->
+    <section style="padding: 64px 0;" data-casting-only="true">
+        <div class="container">
+            <div class="casting-card" style="text-align: center;">
+                <p class="section-label">Contender Lineup Coming Soon</p>
+                <h2 class="section-title" style="margin-bottom: 14px;">Applications Are <span class="gold-text">Now Open</span></h2>
+                <p style="color: var(--text-secondary); max-width: 560px; margin: 0 auto 28px; line-height: 1.7;">
+                    We are currently reviewing applications from aspiring models and style icons. Selected contenders will sign our official agreement before their portraits go live and public voting begins.
+                </p>
+                <a href="index.html#apply-section" class="btn btn-gold btn-lg"><i class="fas fa-crown"></i> Apply to Be a Contender</a>
+            </div>
+        </div>
+    </section>
+
     <!-- Quick Stats -->
-    <section style="padding: 48px 0;">
+    <section style="padding: 48px 0;" data-voting-only="true">
         <div class="container">
             <div class="lb-stats-grid" style="max-width: 800px; margin: 0 auto;">
                 <div class="lb-stat-card scroll-animate">
@@ -72,7 +88,7 @@
     </section>
 
     <!-- Search & Sort -->
-    <section style="padding: 0 0 24px;">
+    <section style="padding: 0 0 24px;" data-voting-only="true">
         <div class="container" style="max-width: 900px;">
             <div style="display: flex; gap: 16px; flex-wrap: wrap; align-items: center;">
                 <div style="flex: 1; min-width: 200px; position: relative;">
@@ -90,7 +106,7 @@
     </section>
 
     <!-- Contestants Grid -->
-    <section style="padding: 24px 0 100px;">
+    <section style="padding: 24px 0 100px;" data-voting-only="true">
         <div class="container">
             <div class="contestants-grid" id="contestants-container">
                 <!-- Populated by app.js -->
@@ -99,7 +115,7 @@
     </section>
 
     <!-- CTA -->
-    <section class="cta-banner">
+    <section class="cta-banner" data-voting-only="true">
         <div class="container">
             <div class="cta-content scroll-animate">
                 <p class="section-label" style="color: var(--accent-pink);">Make Your Mark</p>
@@ -116,7 +132,7 @@
             <div class="footer-content">
                 <div class="footer-brand">
                     <a href="index.html" class="footer-logo"><i class="fa-solid fa-crown"></i> FASHION CROWN</a>
-                    <p class="footer-tagline">Kenya's premier online fashion awards platform. Crowning extraordinary talent, visionary design, and cultural elegance.</p>
+                    <p class="footer-tagline">Fashion Crown Company — searching for Kenya's next official Face &amp; Brand Ambassador for Fashion Crown 2026.</p>
                     <div class="footer-social">
                         <a href="#" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
                         <a href="#" aria-label="X (Twitter)"><i class="fab fa-x-twitter"></i></a>
@@ -145,13 +161,12 @@
                     <h4 style="font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.15em; color: var(--text-primary, #F5F5F5); margin-bottom: 20px;">Contact</h4>
                     <div class="footer-links">
                         <a href="mailto:support@fashioncrown.co.ke"><i class="fas fa-envelope" style="margin-right: 8px; color: var(--gold, #C9A84C);"></i> support@fashioncrown.co.ke</a>
-                        <a href="tel:+254791541386"><i class="fab fa-whatsapp" style="margin-right: 8px; color: var(--gold, #C9A84C);"></i> +254 791 541 386</a>
                         <a href="#"><i class="fas fa-map-marker-alt" style="margin-right: 8px; color: var(--gold, #C9A84C);"></i> Nairobi, Kenya</a>
                     </div>
                 </div>
             </div>
             <div class="footer-bottom" style="text-align: center; border-top: 1px solid rgba(226, 213, 199, 0.2); padding-top: 24px; margin-top: 36px;">
-                <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 8px;">
+                <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 8px;" data-voting-only="true">
                     <i class="fa-solid fa-shield-halved" style="color: #10B981; margin-right: 6px;"></i> Payments securely processed by <strong>IntaSend Solutions Limited</strong> (Licensed Payment Service Provider in Kenya).
                 </p>
                 <p>&copy; 2026 Fashion Crown Kenya. All rights reserved.</p>
@@ -160,10 +175,10 @@
     </footer>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="js/supabase.js?v=20261201"></script>
-    <script src="js/config.js?v=20261201"></script>
-    <script src="js/countdown.js"></script>
-    <script src="js/app.js?v=20261201"></script>
+    <script src="js/supabase.js?v=20261202"></script>
+    <script src="js/config.js?v=20261202"></script>
+    <script src="js/countdown.js?v=20261202"></script>
+    <script src="js/app.js?v=20261202"></script>
     <script src="js/contestants.js"></script>
     <script>
         window.addEventListener('scroll', function() {

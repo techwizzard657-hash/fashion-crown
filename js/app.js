@@ -558,10 +558,12 @@
 
     // ── Global Init ────────────────────────────────────────
     function init() {
+        document.body.classList.toggle('casting-mode', Boolean(window.CASTING_MODE));
         initNavigation();
         initScrollAnimations();
         initCounterAnimations();
         initQuickVoteModal();
+        initCastingApplicationForm();
 
         // Show demo mode banner
         if (window.MalonteAPI && window.MalonteAPI._isDemo) {
@@ -583,6 +585,121 @@
 
     function showDemoBanner() {
         return; // Production mode: demo banner disabled
+    }
+
+    // ── Casting Application Form Logic ──────────────────────
+    function initCastingApplicationForm() {
+        var form = document.getElementById('casting-application-form');
+        if (!form) return;
+
+        var photoInput = document.getElementById('app-photo');
+        var photoPreview = document.getElementById('app-photo-preview');
+        var photoLabel = document.getElementById('app-photo-label');
+        var submitBtn = document.getElementById('app-submit-btn');
+        var submitText = document.getElementById('app-submit-text');
+        var statusBox = document.getElementById('app-status-box');
+
+        if (photoInput && photoPreview) {
+            photoInput.addEventListener('change', function () {
+                var file = this.files && this.files[0];
+                if (!file) return;
+                if (photoLabel) photoLabel.textContent = file.name;
+                var reader = new FileReader();
+                reader.onload = function (ev) {
+                    photoPreview.innerHTML = '<img src="' + ev.target.result + '" alt="Preview">';
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function showAppStatus(html, bg, color, border) {
+            if (!statusBox) return;
+            statusBox.style.display = 'block';
+            statusBox.style.background = bg;
+            statusBox.style.color = color;
+            statusBox.style.border = '1.5px solid ' + border;
+            statusBox.innerHTML = html;
+        }
+
+        form.addEventListener('submit', async function (e) {
+            e.preventDefault();
+
+            var fullName = (document.getElementById('app-full-name') || {}).value || '';
+            var email = (document.getElementById('app-email') || {}).value || '';
+            var phone = (document.getElementById('app-phone') || {}).value || '';
+            var city = (document.getElementById('app-city') || {}).value || '';
+            var social = (document.getElementById('app-social') || {}).value || '';
+            var why = (document.getElementById('app-why') || {}).value || '';
+            var agree = (document.getElementById('app-agree') || {}).checked;
+            var photoFile = (photoInput && photoInput.files && photoInput.files[0]) || null;
+
+            fullName = fullName.trim();
+            email = email.trim();
+            phone = phone.trim();
+            city = city.trim();
+            social = social.trim();
+            why = why.trim();
+
+            if (!fullName || !email || !phone || !why) {
+                showAppStatus('<i class="fa-solid fa-triangle-exclamation"></i> Please fill in your full name, email, phone number, and why you want to compete.', '#FEE2E2', '#B91C1C', '#FCA5A5');
+                return;
+            }
+            if (!agree) {
+                showAppStatus('<i class="fa-solid fa-triangle-exclamation"></i> Please confirm the finalist agreement checkbox before submitting.', '#FEE2E2', '#B91C1C', '#FCA5A5');
+                return;
+            }
+
+            if (submitBtn) submitBtn.disabled = true;
+            if (submitText) submitText.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Submitting Application...';
+
+            var res = { success: false, fallbackEmail: true };
+            if (window.MalonteAPI && typeof window.MalonteAPI.submitApplication === 'function') {
+                res = await window.MalonteAPI.submitApplication({
+                    full_name: fullName,
+                    email: email,
+                    phone: phone,
+                    city: city,
+                    social_handle: social,
+                    why_compete: why
+                }, photoFile);
+            }
+
+            if (res && res.success) {
+                showAppStatus(
+                    '<i class="fa-solid fa-circle-check" style="font-size:1.35rem; margin-bottom:6px;"></i><br>' +
+                    '<strong>Application Received!</strong><br>' +
+                    'Thank you, <strong>' + fullName.replace(/</g, '&lt;') + '</strong>. Our team will review your application and contact shortlisted contenders via email for the official finalist agreement.',
+                    '#ECFDF5', '#065F46', '#10B981'
+                );
+                form.reset();
+                if (photoPreview) photoPreview.innerHTML = '<i class="fa-solid fa-camera"></i>';
+                if (photoLabel) photoLabel.textContent = 'Tap to upload a clear portrait photo';
+            } else {
+                var subject = encodeURIComponent('Fashion Crown 2026 Application — ' + fullName);
+                var plainBody =
+                    'Full Name: ' + fullName + '\n' +
+                    'Email: ' + email + '\n' +
+                    'Phone / WhatsApp: ' + phone + '\n' +
+                    'City / County: ' + (city || 'N/A') + '\n' +
+                    'Instagram / TikTok: ' + (social || 'N/A') + '\n\n' +
+                    'Why I want to be the Next Face & Brand Ambassador of Fashion Crown 2026:\n' + why + '\n';
+                var mailtoUrl = 'mailto:support@fashioncrown.co.ke?subject=' + subject + '&body=' + encodeURIComponent(plainBody);
+
+                showAppStatus(
+                    '<i class="fa-solid fa-envelope-open-text" style="font-size:1.35rem; margin-bottom:6px;"></i><br>' +
+                    '<strong>Complete Your Submission via Email</strong><br>' +
+                    'Click below to send your pre-filled application (and attach your portrait photo) directly to <strong>support@fashioncrown.co.ke</strong>.<br>' +
+                    '<div style="margin-top:12px; display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">' +
+                        '<a href="' + mailtoUrl + '" class="btn btn-gold" style="padding:10px 18px; font-size:0.86rem;"><i class="fa-solid fa-paper-plane"></i> Send Application Email</a>' +
+                    '</div>',
+                    '#FFF7ED', '#9A3412', '#F59E0B'
+                );
+                window.location.href = mailtoUrl;
+            }
+
+            if (submitBtn) submitBtn.disabled = false;
+            if (submitText) submitText.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Submit Application';
+        });
     }
 
     // Run on DOM ready
