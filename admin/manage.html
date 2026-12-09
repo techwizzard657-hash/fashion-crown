@@ -14,7 +14,7 @@
 <body class="admin-body">
     <!-- Auth Check -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="../js/supabase.js"></script>
+    <script src="../js/supabase.js?v=20261209"></script>
     <script>
         (async () => {
             try {
@@ -59,7 +59,11 @@
                 <i class="fa-solid fa-gauge-high"></i>
                 <span>Dashboard</span>
             </a>
-            <a href="manage.html#contestants" class="sidebar-link active" data-section="contestants">
+            <a href="manage.html#applications" class="sidebar-link active" data-section="applications">
+                <i class="fa-solid fa-envelope-open-text"></i>
+                <span>Applications</span>
+            </a>
+            <a href="manage.html#contestants" class="sidebar-link" data-section="contestants">
                 <i class="fa-solid fa-users"></i>
                 <span>Contestants</span>
             </a>
@@ -116,7 +120,11 @@
         <div class="admin-content">
             <!-- Tab Navigation -->
             <div class="manage-tabs">
-                <button class="manage-tab active" data-tab="contestants">
+                <button class="manage-tab active" data-tab="applications">
+                    <i class="fa-solid fa-envelope-open-text"></i>
+                    <span>Applications</span>
+                </button>
+                <button class="manage-tab" data-tab="contestants">
                     <i class="fa-solid fa-users"></i>
                     <span>Contestants</span>
                 </button>
@@ -131,9 +139,43 @@
             </div>
 
             <!-- ═══════════════════════════════════════════════════ -->
+            <!-- APPLICATIONS TAB -->
+            <!-- ═══════════════════════════════════════════════════ -->
+            <div class="manage-panel active" id="tab-applications">
+                <section class="admin-card">
+                    <div class="admin-card-header">
+                        <h2 class="admin-card-title">
+                            <i class="fa-solid fa-envelope-open-text"></i>
+                            Contender Applications
+                        </h2>
+                    </div>
+                    <div class="admin-card-body">
+                        <div class="table-responsive">
+                            <table class="admin-table" id="applications-table">
+                                <thead>
+                                    <tr>
+                                        <th>Photo</th>
+                                        <th>Applicant</th>
+                                        <th>Contact &amp; Social</th>
+                                        <th>Why They Want to Compete</th>
+                                        <th>Submitted</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr><td colspan="7" class="text-center text-muted">Loading applications...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- ═══════════════════════════════════════════════════ -->
             <!-- CONTESTANTS TAB -->
             <!-- ═══════════════════════════════════════════════════ -->
-            <div class="manage-panel active" id="tab-contestants">
+            <div class="manage-panel" id="tab-contestants">
                 <!-- Add Contestant Form -->
                 <section class="admin-card">
                     <div class="admin-card-header">
@@ -777,7 +819,8 @@
         </div>
     </main>
 
-    <script src="../js/admin.js"></script>
+    <script src="../js/app.js?v=20261209"></script>
+    <script src="../js/admin.js?v=20261209"></script>
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             // ── Tab Switching ──

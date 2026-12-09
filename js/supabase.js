@@ -745,6 +745,44 @@ window.MalonteAPI = {
         }
     },
 
+    getApplications: async function () {
+        if (isSupabaseConnected) {
+            const { data, error } = await supabaseClient
+                .from('applications')
+                .select('*')
+                .order('created_at', { ascending: false });
+            if (error) throw error;
+            return data || [];
+        }
+        return [];
+    },
+
+    updateApplicationStatus: async function (id, status) {
+        if (isSupabaseConnected) {
+            const { data, error } = await supabaseClient
+                .from('applications')
+                .update({ status: status })
+                .eq('id', id)
+                .select()
+                .single();
+            if (error) throw error;
+            return data;
+        }
+        return null;
+    },
+
+    deleteApplication: async function (id) {
+        if (isSupabaseConnected) {
+            const { error } = await supabaseClient
+                .from('applications')
+                .delete()
+                .eq('id', id);
+            if (error) throw error;
+            return true;
+        }
+        return true;
+    },
+
     // ── Expose mock data reference (for voting page to update counts) ──
     _mockData: MOCK_DATA,
     _isDemo: !isSupabaseConnected

@@ -330,15 +330,17 @@
     // MANAGE PAGE
     // ═══════════════════════════════════════════════════════════
     var managePage = {
-        currentTab: 'contestants',
+        currentTab: 'applications',
         editingContestantId: null,
         editingCompetitionId: null,
         transactionPage: 0,
-        transactionsPerPage: 20
+        transactionsPerPage: 20,
+        applicationsCache: []
     };
 
     async function initManagePage() {
         initTabs();
+        await loadApplicationsTab();
         await loadContestantsTab();
         await loadCompetitionsTab();
         await loadTransactionsTab();
@@ -353,7 +355,7 @@
 
     // ── Tabs ───────────────────────────────────────────────────
     function initTabs() {
-        document.querySelectorAll('.admin-tab, [data-tab]').forEach(function (tab) {
+        document.querySelectorAll('.admin-tab, .manage-tab, [data-tab]').forEach(function (tab) {
             tab.addEventListener('click', function () {
                 var tabName = tab.getAttribute('data-tab') || tab.textContent.toLowerCase().trim();
                 switchTab(tabName);
@@ -365,13 +367,18 @@
         managePage.currentTab = tabName;
 
         // Update tab buttons
-        document.querySelectorAll('.admin-tab, [data-tab]').forEach(function (t) {
+        document.querySelectorAll('.admin-tab, .manage-tab, [data-tab]').forEach(function (t) {
             var tn = t.getAttribute('data-tab') || t.textContent.toLowerCase().trim();
             t.classList.toggle('active', tn === tabName);
         });
 
+        // Update sidebar links on manage page
+        document.querySelectorAll('.sidebar-nav a[data-section]').forEach(function (a) {
+            a.classList.toggle('active', a.getAttribute('data-section') === tabName);
+        });
+
         // Update tab content
-        document.querySelectorAll('.tab-content, [data-tab-content]').forEach(function (c) {
+        document.querySelectorAll('.manage-panel, .tab-content, [data-tab-content]').forEach(function (c) {
             var cn = c.getAttribute('data-tab-content') || c.id.replace('tab-', '');
             c.classList.toggle('active', cn === tabName);
             c.style.display = cn === tabName ? 'block' : 'none';
@@ -379,6 +386,60 @@
 
         // Update URL hash
         window.location.hash = tabName;
+    }
+
+    // ── Applications Tab ───────────────────────────────────────
+    function escapeHtml(str) {
+        return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    async function loadApplicationsTab() {
+        var table = document.getElementById('applications-table');
+        if (!table) return;
+
+        try {
+            var apps = MalonteAPI.getApplications ? await MalonteAPI.getApplications() : [];
+            managePage.applicationsCache = apps;
+            var tbody = table.querySelector('tbody') || table;
+
+            if (!apps.length) {
+                tbody.innerHTML = '<tr><td colspan="7" class="text-center text-muted">No contender applications yet</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = apps.map(function (app) {
+                var photoHTML = (app.photo_url && app.photo_url.length > 10)
+                    ? '<a href="' + escapeHtml(app.photo_url) + '" target="_blank" rel="noopener"><img src="' + escapeHtml(app.photo_url) + '" class="table-thumb" style="width:48px;height:48px;object-fit:cover;border-radius:8px;"></a>'
+                    : MalonteUtils.generateAvatarHTML(app.full_name, 40);
+
+                var badgeClass = app.status === 'approved' ? 'badge--success' : (app.status === 'rejected' ? 'badge--failed' : 'badge--pending');
+                var contactHTML =
+                    '<div><a href="mailto:' + escapeHtml(app.email) + '">' + escapeHtml(app.email) + '</a></div>' +
+                    '<div style="font-size:0.82rem;color:#666;">' + escapeHtml(app.phone) + (app.city ? ' · ' + escapeHtml(app.city) : '') + '</div>' +
+                    (app.social_handle ? '<div style="font-size:0.8rem;color:#FF4D6D;">' + escapeHtml(app.social_handle) + '</div>' : '');
+
+                var actionsHTML =
+                    (app.status !== 'approved'
+                        ? '<button class="btn-admin-primary btn-sm" style="padding:4px 10px;font-size:0.75rem;margin-right:4px;" onclick="window.MalonteAdmin.approveApplication(\'' + app.id + '\')"><i class="fas fa-check"></i> Approve</button> '
+                        : '') +
+                    (app.status !== 'rejected'
+                        ? '<button class="btn-edit" title="Reject" onclick="window.MalonteAdmin.rejectApplication(\'' + app.id + '\')"><i class="fas fa-ban"></i></button> '
+                        : '') +
+                    '<button class="btn-delete" title="Delete" onclick="window.MalonteAdmin.deleteApplication(\'' + app.id + '\', \'' + escapeHtml(app.full_name).replace(/'/g, "\\'") + '\')"><i class="fas fa-trash"></i></button>';
+
+                return '<tr data-id="' + app.id + '">' +
+                    '<td>' + photoHTML + '</td>' +
+                    '<td><strong>' + escapeHtml(app.full_name) + '</strong></td>' +
+                    '<td>' + contactHTML + '</td>' +
+                    '<td style="max-width:280px;white-space:normal;font-size:0.85rem;">' + escapeHtml(app.why_compete) + '</td>' +
+                    '<td class="text-muted" style="font-size:0.82rem;">' + formatDateTime(app.created_at) + '</td>' +
+                    '<td><span class="badge ' + badgeClass + '">' + escapeHtml(app.status) + '</span></td>' +
+                    '<td style="white-space:nowrap;">' + actionsHTML + '</td>' +
+                '</tr>';
+            }).join('');
+        } catch (err) {
+            console.error('[Admin] Load applications error:', err);
+        }
     }
 
     // ── Contestants Tab ────────────────────────────────────────
@@ -832,6 +893,50 @@
                 await MalonteAPI.deleteCompetition(id);
                 showAdminToast('Competition deleted', 'success');
                 await loadCompetitionsTab();
+            } catch (err) {
+                showAdminToast('Delete failed: ' + err.message, 'error');
+            }
+        },
+
+        approveApplication: async function (id) {
+            var app = managePage.applicationsCache.find(function (a) { return a.id === id; });
+            if (!app) return;
+            if (!confirm('Approve ' + app.full_name + ' and add them as an official contender?')) return;
+
+            try {
+                await MalonteAPI.updateApplicationStatus(id, 'approved');
+                var comp = await MalonteAPI.getActiveCompetition();
+                await MalonteAPI.createContestant({
+                    name: app.full_name,
+                    bio: app.why_compete,
+                    photo_url: app.photo_url || '',
+                    is_demo: false,
+                    competition_id: comp ? comp.id : 'a1b2c3d4-e5f6-7890-abcd-ef1234567890'
+                });
+                showAdminToast(app.full_name + ' approved & added to contenders!', 'success');
+                await loadApplicationsTab();
+                await loadContestantsTab();
+            } catch (err) {
+                showAdminToast('Approval failed: ' + err.message, 'error');
+            }
+        },
+
+        rejectApplication: async function (id) {
+            try {
+                await MalonteAPI.updateApplicationStatus(id, 'rejected');
+                showAdminToast('Application marked as rejected', 'info');
+                await loadApplicationsTab();
+            } catch (err) {
+                showAdminToast('Update failed: ' + err.message, 'error');
+            }
+        },
+
+        deleteApplication: async function (id, name) {
+            if (!confirm('Delete application from ' + (name || 'this applicant') + '?')) return;
+            try {
+                await MalonteAPI.deleteApplication(id);
+                showAdminToast('Application deleted', 'success');
+                await loadApplicationsTab();
             } catch (err) {
                 showAdminToast('Delete failed: ' + err.message, 'error');
             }

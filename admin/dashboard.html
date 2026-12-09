@@ -14,7 +14,7 @@
 <body class="admin-body">
     <!-- Auth Check -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="../js/supabase.js"></script>
+    <script src="../js/supabase.js?v=20261209"></script>
     <script>
         (async () => {
             try {
@@ -58,6 +58,10 @@
             <a href="dashboard.html" class="sidebar-link active">
                 <i class="fa-solid fa-gauge-high"></i>
                 <span>Dashboard</span>
+            </a>
+            <a href="manage.html#applications" class="sidebar-link">
+                <i class="fa-solid fa-envelope-open-text"></i>
+                <span>Applications</span>
             </a>
             <a href="manage.html#contestants" class="sidebar-link">
                 <i class="fa-solid fa-users"></i>
@@ -404,6 +408,10 @@
             <section class="quick-actions">
                 <h2 class="quick-actions-title">Quick Actions</h2>
                 <div class="quick-actions-grid">
+                    <a href="manage.html#applications" class="quick-action-btn">
+                        <i class="fa-solid fa-envelope-open-text"></i>
+                        <span>View Applications</span>
+                    </a>
                     <a href="manage.html#contestants" class="quick-action-btn">
                         <i class="fa-solid fa-user-plus"></i>
                         <span>Add Contestant</span>
@@ -421,6 +429,7 @@
         </div>
     </main>
 
-    <script src="../js/admin.js"></script>
+    <script src="../js/app.js?v=20261209"></script>
+    <script src="../js/admin.js?v=20261209"></script>
 </body>
 </html>
