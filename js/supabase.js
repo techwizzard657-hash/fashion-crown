@@ -621,19 +621,22 @@ window.MalonteAPI = {
 
     // ── Auth Methods ───────────────────────────────────────
     adminLogin: async function (email, password) {
-        try {
-            if (isSupabaseConnected) {
+        if (isSupabaseConnected) {
+            try {
                 const { data, error } = await supabaseClient.auth.signInWithPassword({
                     email: email,
                     password: password
                 });
-                if (error) throw error;
+                if (error) {
+                    return { success: false, error: error.message || 'Invalid login credentials' };
+                }
+                sessionStorage.removeItem('malonte_demo_admin');
                 return { success: true, user: data.user };
+            } catch (err) {
+                return { success: false, error: err.message || 'Login failed. Please try again.' };
             }
-        } catch (err) {
-            console.warn('[MalonteAPI] adminLogin fallback:', err.message);
         }
-        // Demo mode: accept any credentials
+        // Demo mode (only when Supabase is not configured)
         await mockDelay(800);
         var demoUser = { id: 'demo-admin', email: email, role: 'admin' };
         sessionStorage.setItem('malonte_demo_admin', JSON.stringify(demoUser));
