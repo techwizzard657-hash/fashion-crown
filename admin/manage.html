@@ -8,8 +8,8 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <link rel="stylesheet" href="../css/style.css">
-    <link rel="stylesheet" href="../css/admin.css">
+    <link rel="stylesheet" href="../css/style.css?v=20261209b">
+    <link rel="stylesheet" href="../css/admin.css?v=20261209b">
 </head>
 <body class="admin-body">
     <!-- Auth Check -->
@@ -75,9 +75,9 @@
                 <i class="fa-solid fa-money-bill-transfer"></i>
                 <span>Transactions</span>
             </a>
-            <a href="manage.html#settings" class="sidebar-link" data-section="settings">
-                <i class="fa-solid fa-gear"></i>
-                <span>Settings</span>
+            <a href="../index.html" class="sidebar-link" target="_blank" rel="noopener">
+                <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                <span>View Live Site</span>
             </a>
         </nav>
 
@@ -100,8 +100,8 @@
                 <h1 class="topbar-title">Manage</h1>
             </div>
             <div class="topbar-right">
-                <a href="#add-contestant-form" class="btn-admin-primary btn-sm" onclick="document.getElementById('add-contestant-form').scrollIntoView({behavior:'smooth'});" style="text-decoration: none; margin-right: 12px;">
-                    <i class="fa-solid fa-user-plus"></i> + Add Contestant
+                <a href="#contestants" class="btn-admin-primary btn-sm" onclick="document.querySelector('.manage-tab[data-tab=contestants]')?.click(); setTimeout(() => document.getElementById('add-contestant-form')?.scrollIntoView({behavior:'smooth'}), 60); return false;" style="text-decoration: none;">
+                    <i class="fa-solid fa-user-plus"></i> Add Contestant
                 </a>
                 <button class="topbar-icon-btn" aria-label="Notifications">
                     <i class="fa-solid fa-bell"></i>
@@ -248,7 +248,7 @@
                             <i class="fa-solid fa-list"></i>
                             All Contestants
                         </h2>
-                        <span class="admin-card-count">6 contestants</span>
+                        <span class="admin-card-count" id="contestants-count">0 contestants</span>
                     </div>
                     <div class="admin-card-body">
                         <div class="table-responsive">
@@ -265,138 +265,7 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <tr>
-                                        <td>
-                                            <div class="table-avatar">
-                                                <img src="../images/placeholder-avatar.jpg" alt="Amina W." onerror="this.outerHTML='<div class=\'table-avatar-fallback\'>AW</div>'">
-                                            </div>
-                                        </td>
-                                        <td><strong>Amina Wanjiku</strong></td>
-                                        <td>Face of Fashion Crown</td>
-                                        <td>342</td>
-                                        <td>KSh 17,100</td>
-                                        <td><span class="badge badge--success">Active</span></td>
-                                        <td>
-                                            <div class="table-actions">
-                                                <button class="action-btn action-btn--edit" title="Edit">
-                                                    <i class="fa-solid fa-pen-to-square"></i>
-                                                </button>
-                                                <button class="action-btn action-btn--delete" title="Delete">
-                                                    <i class="fa-solid fa-trash-can"></i>
-                                                </button>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td>
-                                            <div class="table-avatar">
-                                                <img src="../images/placeholder-avatar.jpg" alt="Brian K." onerror="this.outerHTML='<div class=\'table-avatar-fallback\'>BK</div>'">
-                                            </div>
-                                        </td>
-                                        <td><strong>Brian Kimani</strong></td>
-                                        <td>Face of Fashion Crown</td>
-                                        <td>278</td>
-                                        <td>KSh 13,900</td>
-                                        <td><span class="badge badge--success">Active</span></td>
-                                        <td>
-                                            <div class="table-actions">
-                                                <button class="action-btn action-btn--edit" title="Edit">
-                                                    <i class="fa-solid fa-pen-to-square"></i>
-                                                </button>
-                                                <button class="action-btn action-btn--delete" title="Delete">
-                                                    <i class="fa-solid fa-trash-can"></i>
-                                                </button>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td>
-                                            <div class="table-avatar">
-                                                <img src="../images/placeholder-avatar.jpg" alt="Faith N." onerror="this.outerHTML='<div class=\'table-avatar-fallback\'>FN</div>'">
-                                            </div>
-                                        </td>
-                                        <td><strong>Faith Njeri</strong></td>
-                                        <td>Face of Fashion Crown</td>
-                                        <td>215</td>
-                                        <td>KSh 10,750</td>
-                                        <td><span class="badge badge--success">Active</span></td>
-                                        <td>
-                                            <div class="table-actions">
-                                                <button class="action-btn action-btn--edit" title="Edit">
-                                                    <i class="fa-solid fa-pen-to-square"></i>
-                                                </button>
-                                                <button class="action-btn action-btn--delete" title="Delete">
-                                                    <i class="fa-solid fa-trash-can"></i>
-                                                </button>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td>
-                                            <div class="table-avatar">
-                                                <img src="../images/placeholder-avatar.jpg" alt="David M." onerror="this.outerHTML='<div class=\'table-avatar-fallback\'>DM</div>'">
-                                            </div>
-                                        </td>
-                                        <td><strong>David Mwangi</strong></td>
-                                        <td>Face of Fashion Crown</td>
-                                        <td>189</td>
-                                        <td>KSh 9,450</td>
-                                        <td><span class="badge badge--success">Active</span></td>
-                                        <td>
-                                            <div class="table-actions">
-                                                <button class="action-btn action-btn--edit" title="Edit">
-                                                    <i class="fa-solid fa-pen-to-square"></i>
-                                                </button>
-                                                <button class="action-btn action-btn--delete" title="Delete">
-                                                    <i class="fa-solid fa-trash-can"></i>
-                                                </button>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td>
-                                            <div class="table-avatar">
-                                                <img src="../images/placeholder-avatar.jpg" alt="Grace L." onerror="this.outerHTML='<div class=\'table-avatar-fallback\'>GL</div>'">
-                                            </div>
-                                        </td>
-                                        <td><strong>Grace Lilian</strong></td>
-                                        <td>Face of Fashion Crown</td>
-                                        <td>156</td>
-                                        <td>KSh 7,800</td>
-                                        <td><span class="badge badge--success">Active</span></td>
-                                        <td>
-                                            <div class="table-actions">
-                                                <button class="action-btn action-btn--edit" title="Edit">
-                                                    <i class="fa-solid fa-pen-to-square"></i>
-                                                </button>
-                                                <button class="action-btn action-btn--delete" title="Delete">
-                                                    <i class="fa-solid fa-trash-can"></i>
-                                                </button>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td>
-                                            <div class="table-avatar">
-                                                <img src="../images/placeholder-avatar.jpg" alt="Cynthia A." onerror="this.outerHTML='<div class=\'table-avatar-fallback\'>CA</div>'">
-                                            </div>
-                                        </td>
-                                        <td><strong>Cynthia Achieng</strong></td>
-                                        <td>Face of Fashion Crown</td>
-                                        <td>134</td>
-                                        <td>KSh 6,700</td>
-                                        <td><span class="badge badge--success">Active</span></td>
-                                        <td>
-                                            <div class="table-actions">
-                                                <button class="action-btn action-btn--edit" title="Edit">
-                                                    <i class="fa-solid fa-pen-to-square"></i>
-                                                </button>
-                                                <button class="action-btn action-btn--delete" title="Delete">
-                                                    <i class="fa-solid fa-trash-can"></i>
-                                                </button>
-                                            </div>
-                                        </td>
-                                    </tr>
+                                    <tr><td colspan="7" class="text-center text-muted">Loading contestants...</td></tr>
                                 </tbody>
                             </table>
                         </div>
@@ -472,70 +341,11 @@
                                         <th>Status</th>
                                         <th class="sortable" data-sort="start">Start Date <i class="fa-solid fa-sort"></i></th>
                                         <th class="sortable" data-sort="end">End Date <i class="fa-solid fa-sort"></i></th>
-                                        <th>Contestants</th>
-                                        <th class="sortable" data-sort="votes">Total Votes <i class="fa-solid fa-sort"></i></th>
-                                        <th class="sortable" data-sort="revenue">Revenue <i class="fa-solid fa-sort"></i></th>
                                         <th>Actions</th>
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <tr>
-                                        <td><strong>The New Face of Fashion Crown 2026</strong></td>
-                                        <td><span class="badge badge--active">Active</span></td>
-                                        <td>Jan 15, 2025</td>
-                                        <td>Jan 22, 2025</td>
-                                        <td>6</td>
-                                        <td>1,314</td>
-                                        <td>KSh 65,700</td>
-                                        <td>
-                                            <div class="table-actions">
-                                                <button class="action-btn action-btn--edit" title="Edit">
-                                                    <i class="fa-solid fa-pen-to-square"></i>
-                                                </button>
-                                                <button class="action-btn action-btn--delete" title="Delete">
-                                                    <i class="fa-solid fa-trash-can"></i>
-                                                </button>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td><strong>Mombasa Style Challenge</strong></td>
-                                        <td><span class="badge badge--upcoming">Upcoming</span></td>
-                                        <td>Feb 1, 2025</td>
-                                        <td>Feb 8, 2025</td>
-                                        <td>0</td>
-                                        <td>0</td>
-                                        <td>KSh 0</td>
-                                        <td>
-                                            <div class="table-actions">
-                                                <button class="action-btn action-btn--edit" title="Edit">
-                                                    <i class="fa-solid fa-pen-to-square"></i>
-                                                </button>
-                                                <button class="action-btn action-btn--delete" title="Delete">
-                                                    <i class="fa-solid fa-trash-can"></i>
-                                                </button>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td><strong>Kisumu Fashion Awards 2024</strong></td>
-                                        <td><span class="badge badge--ended">Ended</span></td>
-                                        <td>Dec 1, 2024</td>
-                                        <td>Dec 8, 2024</td>
-                                        <td>8</td>
-                                        <td>2,456</td>
-                                        <td>KSh 122,800</td>
-                                        <td>
-                                            <div class="table-actions">
-                                                <button class="action-btn action-btn--edit" title="Edit">
-                                                    <i class="fa-solid fa-pen-to-square"></i>
-                                                </button>
-                                                <button class="action-btn action-btn--delete" title="Delete">
-                                                    <i class="fa-solid fa-trash-can"></i>
-                                                </button>
-                                            </div>
-                                        </td>
-                                    </tr>
+                                    <tr><td colspan="5" class="text-center text-muted">Loading competitions...</td></tr>
                                 </tbody>
                             </table>
                         </div>
@@ -551,19 +361,19 @@
                 <section class="transactions-summary">
                     <div class="summary-stat">
                         <span class="summary-label">Total Transactions</span>
-                        <span class="summary-value" id="summary-total-txns">1,247</span>
+                        <span class="summary-value" id="txn-total-count">0</span>
                     </div>
                     <div class="summary-stat">
                         <span class="summary-label">Total Revenue</span>
-                        <span class="summary-value summary-value--gold" id="summary-total-revenue">KSh 188,500</span>
+                        <span class="summary-value summary-value--gold" id="txn-total-revenue">KSh 0</span>
                     </div>
                     <div class="summary-stat">
                         <span class="summary-label">Success Rate</span>
-                        <span class="summary-value summary-value--green" id="summary-success-rate">94.2%</span>
+                        <span class="summary-value summary-value--green" id="txn-success-rate">0%</span>
                     </div>
                     <div class="summary-stat">
                         <span class="summary-label">Avg. Transaction</span>
-                        <span class="summary-value" id="summary-avg-txn">KSh 151</span>
+                        <span class="summary-value" id="txn-avg-value">KSh 0</span>
                     </div>
                 </section>
 
@@ -583,7 +393,7 @@
                                 <label class="filter-label">Status</label>
                                 <select class="form-select form-select--sm" id="filter-status">
                                     <option value="all">All</option>
-                                    <option value="success">Success</option>
+                                    <option value="completed">Completed</option>
                                     <option value="pending">Pending</option>
                                     <option value="failed">Failed</option>
                                 </select>
@@ -596,8 +406,11 @@
                                 </div>
                             </div>
                             <div class="filter-group filter-group--actions">
-                                <button class="btn-admin-outline btn-sm" id="filter-apply">
+                                <button class="btn-admin-outline btn-sm" id="apply-filters">
                                     <i class="fa-solid fa-filter"></i> Apply
+                                </button>
+                                <button class="btn-admin-outline btn-sm" id="clear-filters">
+                                    Reset
                                 </button>
                                 <button class="btn-admin-primary btn-sm" id="export-csv">
                                     <i class="fa-solid fa-file-csv"></i> Export CSV
@@ -630,135 +443,13 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <tr>
-                                        <td class="text-muted">2025-01-18 14:32</td>
-                                        <td><code>SHK3X5FQ9M</code></td>
-                                        <td><code>254***345</code></td>
-                                        <td>500</td>
-                                        <td>10</td>
-                                        <td>Amina W.</td>
-                                        <td><span class="badge badge--success">Success</span></td>
-                                    </tr>
-                                    <tr>
-                                        <td class="text-muted">2025-01-18 14:27</td>
-                                        <td><code>SHK4Y8GR2N</code></td>
-                                        <td><code>254***112</code></td>
-                                        <td>100</td>
-                                        <td>2</td>
-                                        <td>Brian K.</td>
-                                        <td><span class="badge badge--success">Success</span></td>
-                                    </tr>
-                                    <tr>
-                                        <td class="text-muted">2025-01-18 14:20</td>
-                                        <td><code>SHK7Z2KT5P</code></td>
-                                        <td><code>254***789</code></td>
-                                        <td>1,000</td>
-                                        <td>20</td>
-                                        <td>Faith N.</td>
-                                        <td><span class="badge badge--pending">Pending</span></td>
-                                    </tr>
-                                    <tr>
-                                        <td class="text-muted">2025-01-18 14:14</td>
-                                        <td><code>SHK9A1LV8Q</code></td>
-                                        <td><code>254***456</code></td>
-                                        <td>50</td>
-                                        <td>1</td>
-                                        <td>David M.</td>
-                                        <td><span class="badge badge--success">Success</span></td>
-                                    </tr>
-                                    <tr>
-                                        <td class="text-muted">2025-01-18 13:58</td>
-                                        <td><code>SHK2B6MW3R</code></td>
-                                        <td><code>254***001</code></td>
-                                        <td>200</td>
-                                        <td>4</td>
-                                        <td>Grace L.</td>
-                                        <td><span class="badge badge--failed">Failed</span></td>
-                                    </tr>
-                                    <tr>
-                                        <td class="text-muted">2025-01-18 13:45</td>
-                                        <td><code>SHK5C9NX6S</code></td>
-                                        <td><code>254***223</code></td>
-                                        <td>500</td>
-                                        <td>10</td>
-                                        <td>Amina W.</td>
-                                        <td><span class="badge badge--success">Success</span></td>
-                                    </tr>
-                                    <tr>
-                                        <td class="text-muted">2025-01-18 13:32</td>
-                                        <td><code>SHK8D3PY1T</code></td>
-                                        <td><code>254***667</code></td>
-                                        <td>150</td>
-                                        <td>3</td>
-                                        <td>Brian K.</td>
-                                        <td><span class="badge badge--success">Success</span></td>
-                                    </tr>
-                                    <tr>
-                                        <td class="text-muted">2025-01-18 13:18</td>
-                                        <td><code>SHK1E7QZ4U</code></td>
-                                        <td><code>254***890</code></td>
-                                        <td>300</td>
-                                        <td>6</td>
-                                        <td>Cynthia A.</td>
-                                        <td><span class="badge badge--success">Success</span></td>
-                                    </tr>
-                                    <tr>
-                                        <td class="text-muted">2025-01-18 13:05</td>
-                                        <td><code>SHK6F4RA7V</code></td>
-                                        <td><code>254***543</code></td>
-                                        <td>50</td>
-                                        <td>1</td>
-                                        <td>Faith N.</td>
-                                        <td><span class="badge badge--pending">Pending</span></td>
-                                    </tr>
-                                    <tr>
-                                        <td class="text-muted">2025-01-18 12:50</td>
-                                        <td><code>SHK0G8SB2W</code></td>
-                                        <td><code>254***321</code></td>
-                                        <td>1,000</td>
-                                        <td>20</td>
-                                        <td>Grace L.</td>
-                                        <td><span class="badge badge--success">Success</span></td>
-                                    </tr>
-                                    <tr>
-                                        <td class="text-muted">2025-01-18 12:35</td>
-                                        <td><code>SHK3H2TC9X</code></td>
-                                        <td><code>254***887</code></td>
-                                        <td>250</td>
-                                        <td>5</td>
-                                        <td>David M.</td>
-                                        <td><span class="badge badge--success">Success</span></td>
-                                    </tr>
-                                    <tr>
-                                        <td class="text-muted">2025-01-18 12:20</td>
-                                        <td><code>SHK7I5UD4Y</code></td>
-                                        <td><code>254***102</code></td>
-                                        <td>500</td>
-                                        <td>10</td>
-                                        <td>Amina W.</td>
-                                        <td><span class="badge badge--success">Success</span></td>
-                                    </tr>
+                                    <tr><td colspan="7" class="text-center text-muted">Loading transactions...</td></tr>
                                 </tbody>
                             </table>
                         </div>
 
                         <!-- Pagination -->
-                        <div class="table-pagination">
-                            <span class="pagination-info">Showing 1–12 of 1,247 transactions</span>
-                            <div class="pagination-controls">
-                                <button class="pagination-btn" disabled>
-                                    <i class="fa-solid fa-chevron-left"></i>
-                                </button>
-                                <button class="pagination-btn pagination-btn--active">1</button>
-                                <button class="pagination-btn">2</button>
-                                <button class="pagination-btn">3</button>
-                                <span class="pagination-ellipsis">…</span>
-                                <button class="pagination-btn">104</button>
-                                <button class="pagination-btn">
-                                    <i class="fa-solid fa-chevron-right"></i>
-                                </button>
-                            </div>
-                        </div>
+                        <div class="table-pagination" id="pagination"></div>
                     </div>
                 </section>
             </div>
@@ -819,88 +510,17 @@
         </div>
     </main>
 
-    <script src="../js/app.js?v=20261209"></script>
-    <script src="../js/admin.js?v=20261209"></script>
+    <script src="../js/app.js?v=20261209b"></script>
+    <script src="../js/admin.js?v=20261209b"></script>
     <script>
         document.addEventListener('DOMContentLoaded', () => {
-            // ── Tab Switching ──
-            const tabs = document.querySelectorAll('.manage-tab');
-            const panels = document.querySelectorAll('.manage-panel');
-            const sidebarLinks = document.querySelectorAll('.sidebar-link[data-section]');
-
-            function activateTab(tabName) {
-                tabs.forEach(t => t.classList.toggle('active', t.dataset.tab === tabName));
-                panels.forEach(p => p.classList.toggle('active', p.id === `tab-${tabName}`));
-                sidebarLinks.forEach(l => l.classList.toggle('active', l.dataset.section === tabName));
-                document.querySelector('.topbar-title').textContent =
-                    tabName.charAt(0).toUpperCase() + tabName.slice(1);
-            }
-
-            tabs.forEach(tab => {
-                tab.addEventListener('click', () => activateTab(tab.dataset.tab));
-            });
-
-            // Activate tab from URL hash
-            function checkHash() {
-                const hash = window.location.hash.replace('#', '');
-                if (['contestants', 'competitions', 'transactions'].includes(hash)) {
-                    activateTab(hash);
-                }
-            }
-            checkHash();
-            window.addEventListener('hashchange', checkHash);
-
-            // ── Photo Upload (Contestant) ──
-            const photoZone = document.getElementById('contestant-photo-zone');
-            const photoInput = document.getElementById('contestant-photo');
-            const photoPreview = document.getElementById('contestant-photo-preview');
-            const uploadContent = document.getElementById('upload-zone-content');
-
-            if (photoZone) {
-                photoZone.addEventListener('click', () => photoInput.click());
-
-                photoZone.addEventListener('dragover', (e) => {
-                    e.preventDefault();
-                    photoZone.classList.add('dragover');
-                });
-
-                photoZone.addEventListener('dragleave', () => {
-                    photoZone.classList.remove('dragover');
-                });
-
-                photoZone.addEventListener('drop', (e) => {
-                    e.preventDefault();
-                    photoZone.classList.remove('dragover');
-                    const files = e.dataTransfer.files;
-                    if (files.length > 0 && files[0].type.startsWith('image/')) {
-                        handlePhotoFile(files[0]);
-                    }
-                });
-
-                photoInput.addEventListener('change', (e) => {
-                    if (e.target.files.length > 0) {
-                        handlePhotoFile(e.target.files[0]);
-                    }
-                });
-
-                function handlePhotoFile(file) {
-                    const reader = new FileReader();
-                    reader.onload = (e) => {
-                        photoPreview.src = e.target.result;
-                        photoPreview.style.display = 'block';
-                        uploadContent.style.display = 'none';
-                    };
-                    reader.readAsDataURL(file);
-                }
-            }
-
             // ── Banner Upload (Competition) ──
             const bannerZone = document.getElementById('comp-banner-zone');
             const bannerInput = document.getElementById('comp-banner');
             const bannerPreview = document.getElementById('comp-banner-preview');
             const bannerContent = document.getElementById('comp-banner-content');
 
-            if (bannerZone) {
+            if (bannerZone && bannerInput) {
                 bannerZone.addEventListener('click', () => bannerInput.click());
 
                 bannerZone.addEventListener('dragover', (e) => {
@@ -938,87 +558,25 @@
                 }
             }
 
-            // ── Delete Confirmation Modal ──
+            // ── Modal Close Helpers ──
             const deleteModal = document.getElementById('delete-modal');
             const deleteCancel = document.getElementById('delete-cancel');
-            const deleteConfirm = document.getElementById('delete-confirm');
-
-            document.querySelectorAll('.action-btn--delete').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    deleteModal.classList.add('visible');
+            if (deleteModal && deleteCancel) {
+                deleteCancel.addEventListener('click', () => deleteModal.classList.remove('visible'));
+                deleteModal.addEventListener('click', (e) => {
+                    if (e.target === deleteModal) deleteModal.classList.remove('visible');
                 });
-            });
+            }
 
-            deleteCancel.addEventListener('click', () => {
-                deleteModal.classList.remove('visible');
-            });
-
-            deleteConfirm.addEventListener('click', () => {
-                deleteModal.classList.remove('visible');
-                // In production: call Supabase to delete the item
-            });
-
-            deleteModal.addEventListener('click', (e) => {
-                if (e.target === deleteModal) deleteModal.classList.remove('visible');
-            });
-
-            // ── Edit Contestant Modal ──
             const editModal = document.getElementById('edit-contestant-modal');
             const editClose = document.getElementById('edit-modal-close');
             const editCancel = document.getElementById('edit-cancel');
-
-            document.querySelectorAll('.action-btn--edit').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    const row = btn.closest('tr');
-                    if (row) {
-                        const nameCell = row.querySelector('td:nth-child(2) strong');
-                        if (nameCell) {
-                            document.getElementById('edit-name').value = nameCell.textContent;
-                        }
-                    }
-                    editModal.classList.add('visible');
+            if (editModal) {
+                [editClose, editCancel].forEach(el => {
+                    if (el) el.addEventListener('click', () => editModal.classList.remove('visible'));
                 });
-            });
-
-            [editClose, editCancel].forEach(el => {
-                el.addEventListener('click', () => editModal.classList.remove('visible'));
-            });
-
-            editModal.addEventListener('click', (e) => {
-                if (e.target === editModal) editModal.classList.remove('visible');
-            });
-
-            document.getElementById('edit-contestant-form').addEventListener('submit', (e) => {
-                e.preventDefault();
-                editModal.classList.remove('visible');
-                // In production: call Supabase to update
-            });
-
-            // Form submissions handled seamlessly by admin.js
-
-            // ── Export CSV ──
-            const exportBtn = document.getElementById('export-csv');
-            if (exportBtn) {
-                exportBtn.addEventListener('click', () => {
-                    const table = document.getElementById('transactions-table');
-                    if (!table) return;
-
-                    let csv = [];
-                    const rows = table.querySelectorAll('tr');
-                    rows.forEach(row => {
-                        const cols = row.querySelectorAll('td, th');
-                        const rowData = [];
-                        cols.forEach(col => rowData.push('"' + col.textContent.trim().replace(/"/g, '""') + '"'));
-                        csv.push(rowData.join(','));
-                    });
-
-                    const csvContent = csv.join('\n');
-                    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-                    const link = document.createElement('a');
-                    link.href = URL.createObjectURL(blob);
-                    link.download = `fashion-crown-transactions-${new Date().toISOString().slice(0,10)}.csv`;
-                    link.click();
-                    URL.revokeObjectURL(link.href);
+                editModal.addEventListener('click', (e) => {
+                    if (e.target === editModal) editModal.classList.remove('visible');
                 });
             }
 
@@ -1026,20 +584,17 @@
             document.querySelectorAll('.sortable').forEach(th => {
                 th.addEventListener('click', () => {
                     const icon = th.querySelector('i');
+                    if (!icon) return;
                     const current = icon.classList.contains('fa-sort-up') ? 'up' :
                                     icon.classList.contains('fa-sort-down') ? 'down' : 'none';
 
-                    // Reset all sort icons
                     document.querySelectorAll('.sortable i').forEach(i => {
                         i.className = 'fa-solid fa-sort';
                     });
 
-                    if (current === 'none' || current === 'down') {
-                        icon.className = 'fa-solid fa-sort-up';
-                    } else {
-                        icon.className = 'fa-solid fa-sort-down';
-                    }
-                    // Actual sort logic handled by admin.js with Supabase data
+                    icon.className = (current === 'none' || current === 'down')
+                        ? 'fa-solid fa-sort-up'
+                        : 'fa-solid fa-sort-down';
                 });
             });
         });

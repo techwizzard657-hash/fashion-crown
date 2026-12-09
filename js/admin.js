@@ -203,6 +203,11 @@
             var txns = await MalonteAPI.getRecentTransactions(10);
             var tbody = table.querySelector('tbody') || table;
 
+            if (!txns || !txns.length) {
+                tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted">No transactions yet</td></tr>';
+                return;
+            }
+
             tbody.innerHTML = txns.map(function (t) {
                 return '<tr>' +
                     '<td>' + formatDateTime(t.created_at) + '</td>' +
@@ -226,6 +231,11 @@
             var competition = await MalonteAPI.getActiveCompetition();
             var contestants = await MalonteAPI.getContestants(competition ? competition.id : null);
             var top5 = contestants.slice(0, 5);
+
+            if (!top5.length) {
+                container.innerHTML = '<p class="text-center text-muted">No active contenders yet — approve applicants in Manage &rarr; Applications.</p>';
+                return;
+            }
 
             container.innerHTML = top5.map(function (c, i) {
                 var rankColors = { 0: '#D4AF37', 1: '#C0C0C0', 2: '#CD7F32' };
@@ -349,8 +359,14 @@
         initTransactionFilters();
 
         // Handle URL hash for direct tab navigation
-        var hash = window.location.hash.replace('#', '');
-        if (hash) switchTab(hash);
+        function syncTabWithHash() {
+            var hash = window.location.hash.replace('#', '');
+            if (['applications', 'contestants', 'competitions', 'transactions'].indexOf(hash) !== -1) {
+                switchTab(hash);
+            }
+        }
+        syncTabWithHash();
+        window.addEventListener('hashchange', syncTabWithHash);
     }
 
     // ── Tabs ───────────────────────────────────────────────────
@@ -376,6 +392,12 @@
         document.querySelectorAll('.sidebar-nav a[data-section]').forEach(function (a) {
             a.classList.toggle('active', a.getAttribute('data-section') === tabName);
         });
+
+        // Update topbar title
+        var topbarTitle = document.querySelector('.topbar-title');
+        if (topbarTitle && tabName) {
+            topbarTitle.textContent = tabName.charAt(0).toUpperCase() + tabName.slice(1);
+        }
 
         // Update tab content
         document.querySelectorAll('.manage-panel, .tab-content, [data-tab-content]').forEach(function (c) {
@@ -450,6 +472,7 @@
         try {
             var contestants = await MalonteAPI.getContestants();
             var tbody = table.querySelector('tbody') || table;
+            setTextById('contestants-count', contestants.length + ' contestant' + (contestants.length === 1 ? '' : 's'));
 
             if (!contestants.length) {
                 tbody.innerHTML = '<tr><td colspan="7" class="text-center text-muted">No contestants yet</td></tr>';
@@ -645,10 +668,10 @@
         form.addEventListener('submit', async function (e) {
             e.preventDefault();
 
-            var titleInput = form.querySelector('#competition-title, [name="title"]');
-            var descInput = form.querySelector('#competition-description, [name="description"]');
-            var startInput = form.querySelector('#competition-start, [name="start_date"]');
-            var endInput = form.querySelector('#competition-end, [name="end_date"]');
+            var titleInput = form.querySelector('#comp-title, #competition-title, [name="title"]');
+            var descInput = form.querySelector('#comp-description, #competition-description, [name="description"]');
+            var startInput = form.querySelector('#comp-start, #competition-start, [name="start_date"]');
+            var endInput = form.querySelector('#comp-end, #competition-end, [name="end_date"]');
             var submitBtn = form.querySelector('button[type="submit"]');
 
             if (!titleInput || !titleInput.value.trim()) {
@@ -866,10 +889,10 @@
                 var form = document.getElementById('create-competition-form');
                 if (!form) return;
 
-                var titleInput = form.querySelector('#competition-title, [name="title"]');
-                var descInput = form.querySelector('#competition-description, [name="description"]');
-                var startInput = form.querySelector('#competition-start, [name="start_date"]');
-                var endInput = form.querySelector('#competition-end, [name="end_date"]');
+                var titleInput = form.querySelector('#comp-title, #competition-title, [name="title"]');
+                var descInput = form.querySelector('#comp-description, #competition-description, [name="description"]');
+                var startInput = form.querySelector('#comp-start, #competition-start, [name="start_date"]');
+                var endInput = form.querySelector('#comp-end, #competition-end, [name="end_date"]');
                 var submitBtn = form.querySelector('button[type="submit"]');
 
                 if (titleInput) titleInput.value = comp.title;
