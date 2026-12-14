@@ -92,9 +92,19 @@ window.MalonteAPI = {
                     .eq('status', 'active')
                     .order('created_at', { ascending: false })
                     .limit(1)
-                    .single();
+                    .maybeSingle();
                 if (error) throw error;
-                return data;
+                if (data) return data;
+
+                // During casting/pre-launch, return the latest upcoming competition cleanly
+                const upcoming = await supabaseClient
+                    .from('competitions')
+                    .select('*')
+                    .order('created_at', { ascending: false })
+                    .limit(1)
+                    .maybeSingle();
+                if (upcoming.error) throw upcoming.error;
+                return upcoming.data || null;
             }
         } catch (err) {
             console.warn('[MalonteAPI] getActiveCompetition fallback:', err.message);

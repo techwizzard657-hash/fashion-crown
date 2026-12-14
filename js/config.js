@@ -43,138 +43,34 @@
         console.error('[Malonte] Supabase initialisation failed:', err);
     }
 
-    // ── Mock Data ──────────────────────────────────────────────
+    // If js/supabase.js already initialized window.MalonteAPI, do not overwrite it
+    if (window.MalonteAPI) {
+        window.FashionCrownAPI = window.MalonteAPI;
+        window.FashionCrownUtils = window.FashionCrownUtils || window.MalonteUtils;
+        console.log('[Fashion Crown] Config bridge active — using MalonteAPI from supabase.js');
+        return;
+    }
+
+    // ── Mock Data (Empty during Casting Recruitment) ─────────
     var MOCK_DATA = {
         competition: {
-            id: 'comp-1',
-            title: 'Fashion Crown Kenya 2026',
+            id: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
+            title: 'Selecting The New Face of Fashion Crown 2026',
             description:
-                'Vote for your favourite fashion designer and help them claim the prestigious Fashion Crown! The top 3 contestants walk away with major cash prizes, brand endorsements, and an exclusive feature in Fashion Crown Magazine.',
-            start_date: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(),
-            end_date: new Date(Date.now() + 5 * 24 * 60 * 60 * 1000).toISOString(),
-            status: 'active',
-            created_at: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString()
+                "Kenya's premier search for the next official Face & Brand Ambassador for Fashion Crown 2026. Selected finalists sign an official agreement before public voting opens.",
+            start_date: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
+            end_date: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString(),
+            status: 'upcoming',
+            created_at: new Date().toISOString()
         },
 
-        contestants: [
-            {
-                id: 'cont-1',
-                name: 'Amara Okafor',
-                bio: 'High-fashion editorial model & runway muse. Leading contender for the official Face of Fashion Crown 2026.',
-                photo_url: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400&h=500&fit=crop&crop=face',
-                is_demo: false,
-                vote_count: 847,
-                competition_id: 'comp-1',
-                created_at: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString()
-            },
-            {
-                id: 'cont-2',
-                name: 'Liam Chen',
-                bio: 'Streetwear & editorial model with international runway acclaim. Contender for the Face of Fashion Crown.',
-                photo_url: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=400&h=500&fit=crop&crop=face',
-                is_demo: false,
-                vote_count: 623,
-                competition_id: 'comp-1',
-                created_at: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString()
-            },
-            {
-                id: 'cont-3',
-                name: 'Sofia Martinez',
-                bio: 'Haute couture editorial model and luxury brand muse with 10 years of runway experience.',
-                photo_url: 'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=400&h=500&fit=crop&crop=face',
-                is_demo: false,
-                vote_count: 512,
-                competition_id: 'comp-1',
-                created_at: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString()
-            },
-            {
-                id: 'cont-4',
-                name: 'David Kimani',
-                bio: 'Nairobi-based high-fashion model and style icon. Representing modern contemporary Kenyan elegance.',
-                photo_url: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&h=500&fit=crop&crop=face',
-                is_demo: false,
-                vote_count: 389,
-                competition_id: 'comp-1',
-                created_at: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString()
-            },
-            {
-                id: 'cont-5',
-                name: "Zara Ndung'u",
-                bio: 'Top style ambassador, editorial model, and creative muse. Finalist for the New Face of Fashion Crown.',
-                photo_url: 'https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?w=400&h=500&fit=crop&crop=face',
-                is_demo: false,
-                vote_count: 256,
-                competition_id: 'comp-1',
-                created_at: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString()
-            },
-            {
-                id: 'cont-6',
-                name: 'Malik Adebayo',
-                bio: 'International menswear and luxury editorial ambassador. Known for striking contemporary and classic editorial style.',
-                photo_url: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=400&h=500&fit=crop&crop=face',
-                is_demo: false,
-                vote_count: 215,
-                competition_id: 'comp-1',
-                created_at: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString()
-            },
-            {
-                id: 'cont-7',
-                name: 'Nia Wambui',
-                bio: 'Avant-garde runway model and beauty editorial ambassador with a strong presence in East African fashion week.',
-                photo_url: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?w=400&h=500&fit=crop&crop=face',
-                is_demo: false,
-                vote_count: 178,
-                competition_id: 'comp-1',
-                created_at: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString()
-            },
-            {
-                id: 'cont-8',
-                name: 'Chloe Vance',
-                bio: 'High-fashion editorial and haute couture muse, acclaimed for minimalist and luxury campaign editorials.',
-                photo_url: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=400&h=500&fit=crop&crop=face',
-                is_demo: false,
-                vote_count: 142,
-                competition_id: 'comp-1',
-                created_at: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString()
-            }
-        ],
+        contestants: [],
 
         transactions: generateMockTransactions()
     };
 
     function generateMockTransactions() {
-        var names = ['Amara Okafor', 'Liam Chen', 'Sofia Martinez', 'David Kimani', "Zara Ndung'u", 'Malik Adebayo', 'Nia Wambui', 'Chloe Vance'];
-        var contestantIds = ['cont-1', 'cont-2', 'cont-3', 'cont-4', 'cont-5', 'cont-6', 'cont-7', 'cont-8'];
-        var statuses = ['completed', 'completed', 'completed', 'completed', 'completed',
-                        'completed', 'completed', 'completed', 'pending', 'failed'];
-        var amounts = [50, 100, 150, 200, 250, 300, 500, 1000];
-        var phones = ['254712345678', '254723456789', '254734567890', '254745678901', '254756789012',
-                      '254767890123', '254778901234', '254789012345', '254790123456', '254701234567'];
-        var txns = [];
-
-        for (var i = 0; i < 20; i++) {
-            var ci = Math.floor(Math.random() * names.length);
-            var amount = amounts[Math.floor(Math.random() * amounts.length)];
-            var status = statuses[Math.floor(Math.random() * statuses.length)];
-            var hoursAgo = Math.floor(Math.random() * 48);
-            txns.push({
-                id: 'txn-' + (i + 1),
-                contestant_id: contestantIds[ci],
-                contestant_name: names[ci],
-                phone_number: phones[Math.floor(Math.random() * phones.length)],
-                amount: amount,
-                votes: Math.floor(amount / 50),
-                status: status,
-                mpesa_receipt: status === 'completed'
-                    ? 'SH' + Math.random().toString(36).substring(2, 12).toUpperCase()
-                    : null,
-                checkout_request_id: 'ws_CO_' + Date.now() + '_' + i,
-                created_at: new Date(Date.now() - hoursAgo * 60 * 60 * 1000).toISOString()
-            });
-        }
-
-        txns.sort(function (a, b) { return new Date(b.created_at) - new Date(a.created_at); });
-        return txns;
+        return [];
     }
 
     // ── Helpers ────────────────────────────────────────────────
@@ -638,14 +534,17 @@
 
         // ── Auth Methods ───────────────────────────────────────
         adminLogin: async function (email, password) {
-            try {
-                if (isSupabaseConnected) {
+            if (isSupabaseConnected) {
+                try {
                     var result = await supabaseClient.auth.signInWithPassword({ email: email, password: password });
-                    if (result.error) throw result.error;
+                    if (result.error) {
+                        return { success: false, error: result.error.message || 'Invalid login credentials' };
+                    }
+                    sessionStorage.removeItem('malonte_demo_admin');
                     return { success: true, user: result.data.user };
+                } catch (err) {
+                    return { success: false, error: err.message || 'Login failed. Please try again.' };
                 }
-            } catch (err) {
-                console.warn('[MalonteAPI] adminLogin fallback:', err.message);
             }
             await mockDelay(800);
             var demoUser = { id: 'demo-admin', email: email, role: 'admin' };
